@@ -1,0 +1,329 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum Role {
+  ADMIN
+  MANAGER
+  STAFF // "Utilizador" no enunciado
+}
+
+enum UserStatus {
+  PENDING
+  ACTIVE
+  INACTIVE
+}
+
+enum ContentStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum PointCategory {
+  PAINTING
+  SCULPTURE
+  HISTORY
+  ARCHAEOLOGY
+  CERAMICS
+  CONTEMPORARY_ART
+}
+
+enum ProductCategory {
+  BOOKS
+  STATIONERY
+  DECORATION
+  OTHER
+}
+
+enum LayoutModel {
+  HERO
+  SIDE_BY_SIDE
+}
+
+enum FileKind {
+  IMAGE
+  PDF
+}
+
+enum OrderStatus {
+  CONFIRMED
+  READY
+  DELIVERED
+}
+
+enum ChatSender {
+  VISITOR
+  STAFF
+}
+
+model User {
+  id           Int        @id @default(autoincrement())
+  name         String
+  username     String     @unique
+  email        String     @unique
+  passwordHash String
+  role         Role       @default(STAFF)
+  status       UserStatus @default(PENDING)
+  tokenVersion Int        @default(0)
+  createdAt    DateTime   @default(now())
+  messages     Message[]
+  qrLogins     QrLogin[]
+}
+
+model QrLogin {
+  id        Int       @id @default(autoincrement())
+  codeHash  String    @unique
+  userId    Int
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+}
+
+/// Ficheiros guardados na base de dados (máx. 4 MB)
+model File {
+  id        Int      @id @default(autoincrement())
+  kind      FileKind
+  name      String
+  mimeType  String
+  size      Int
+  data      Bytes    @db.LongBlob
+  credit    String?  // fonte e licença
+  createdAt DateTime @default(now())
+
+  /// Galeria ou documento de um ponto (vazio nas imagens principais)
+  pointId Int?
+  point   Point? @relation("PointAttachments", fields: [pointId], references: [id])
+
+  museums  Museum[]
+  rooms    Room[]
+  points   Point[]   @relation("PointImage")
+  products Product[]
+}
+
+/// Só existe uma linha (id = 1)
+model Museum {
+  id           Int    @id @default(1)
+  name         String
+  description  String @db.Text
+  email        String
+  phone        String
+  openingHours String
+  imageId      Int?
+  image        File?  @relation(fields: [imageId], references: [id])
+}
+
+model Room {
+  id          Int           @id @default(autoincrement())
+  name        String
+  description String        @db.Text
+  status      ContentStatus @default(DRAFT)
+  imageId     Int?
+  image       File?         @relation(fields: [imageId], references: [id])
+  points      Point[]
+}
+
+model Point {
+  id          Int           @id @default(autoincrement())
+  /// Código curto e fixo, usado no QR e na introdução manual
+  code        String        @unique
+  title       String
+  description String        @db.Text
+  category    PointCategory
+  status      ContentStatus @default(DRAFT)
+  layout      LayoutModel   @default(HERO)
+  /// Ordem e visibilidade das secções (validado com Zod)
+  sections    Json
+  roomId      Int
+  room        Room          @relation(fields: [roomId], references: [id])
+  imageId     Int?
+  image       File?         @relation("PointImage", fields: [imageId], references: [id])
+
+  attachments File[]       @relation("PointAttachments")
+  videos      VideoLink[]
+  challenges  Challenge[]
+  trails      TrailPoint[]
+  visits      Visit[]
+}
+
+model VideoLink {
+  id      Int     @id @default(autoincrement())
+  url     String
+  title   String?
+  pointId Int
+  point   Point   @relation(fields: [pointId], references: [id], onDelete: Cascade)
+}
+
+model Trail {
+  id              Int               @id @default(autoincrement())
+  name            String
+  description     String            @db.Text
+  durationMinutes Int
+  status          ContentStatus     @default(DRAFT)
+  points          TrailPoint[]
+  completions     TrailCompletion[]
+  activeSessions  VisitorSession[]
+}
+
+model TrailPoint {
+  trailId  Int
+  pointId  Int
+  position Int
+  trail    Trail @relation(fields: [trailId], references: [id], onDelete: Cascade)
+  point    Point @relation(fields: [pointId], references: [id])
+
+  @@id([trailId, pointId])
+}
+
+model Challenge {
+  id          Int               @id @default(autoincrement())
+  title       String
+  question    String            @db.Text
+  explanation String?           @db.Text
+  score       Int
+  status      ContentStatus     @default(DRAFT)
+  pointId     Int
+  point       Point             @relation(fields: [pointId], references: [id])
+  options     ChallengeOption[]
+  answers     Answer[]
+}
+
+model ChallengeOption {
+  id          Int       @id @default(autoincrement())
+  text        String
+  isCorrect   Boolean   @default(false)
+  position    Int
+  challengeId Int
+  challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  answers     Answer[]
+}
+
+model VisitorSession {
+  id            String   @id @default(uuid())
+  createdAt     DateTime @default(now())
+  expiresAt     DateTime
+  activeTrailId Int?
+  activeTrail   Trail?   @relation(fields: [activeTrailId], references: [id])
+
+  visits       Visit[]
+  answers      Answer[]
+  completions  TrailCompletion[]
+  survey       Survey?
+  orders       Order[]
+  conversation Conversation?
+
+  @@index([createdAt])
+}
+
+model Visit {
+  id        Int            @id @default(autoincrement())
+  sessionId String
+  pointId   Int
+  createdAt DateTime       @default(now())
+  session   VisitorSession @relation(fields: [sessionId], references: [id])
+  point     Point          @relation(fields: [pointId], references: [id])
+
+  @@unique([sessionId, pointId])
+}
+
+model Answer {
+  id            Int             @id @default(autoincrement())
+  sessionId     String
+  challengeId   Int
+  optionId      Int
+  correct       Boolean
+  pointsAwarded Int
+  createdAt     DateTime        @default(now())
+  session       VisitorSession  @relation(fields: [sessionId], references: [id])
+  challenge     Challenge       @relation(fields: [challengeId], references: [id])
+  option        ChallengeOption @relation(fields: [optionId], references: [id])
+
+  @@unique([sessionId, challengeId])
+}
+
+model TrailCompletion {
+  sessionId   String
+  trailId     Int
+  completedAt DateTime       @default(now())
+  session     VisitorSession @relation(fields: [sessionId], references: [id])
+  trail       Trail          @relation(fields: [trailId], references: [id])
+
+  @@id([sessionId, trailId])
+  @@index([completedAt])
+}
+
+model Survey {
+  id        Int            @id @default(autoincrement())
+  sessionId String         @unique
+  overall   Int
+  clarity   Int
+  comment   String?        @db.Text
+  createdAt DateTime       @default(now())
+  session   VisitorSession @relation(fields: [sessionId], references: [id])
+}
+
+model Product {
+  id          Int             @id @default(autoincrement())
+  name        String
+  description String          @db.Text
+  category    ProductCategory
+  price       Decimal         @db.Decimal(10, 2)
+  stock       Int             @default(0)
+  status      ContentStatus   @default(DRAFT)
+  imageId     Int?
+  image       File?           @relation(fields: [imageId], references: [id])
+  orderItems  OrderItem[]
+}
+
+model Order {
+  id           Int            @id @default(autoincrement())
+  sessionId    String
+  customerName String
+  email        String
+  total        Decimal        @db.Decimal(10, 2)
+  status       OrderStatus    @default(CONFIRMED)
+  createdAt    DateTime       @default(now())
+  session      VisitorSession @relation(fields: [sessionId], references: [id])
+  items        OrderItem[]
+
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id        Int     @id @default(autoincrement())
+  orderId   Int
+  productId Int
+  /// Nome e preço copiados no momento da compra
+  name      String
+  unitPrice Decimal @db.Decimal(10, 2)
+  quantity  Int
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id])
+}
+
+model Conversation {
+  id        Int            @id @default(autoincrement())
+  sessionId String         @unique
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  session   VisitorSession @relation(fields: [sessionId], references: [id])
+  messages  Message[]
+}
+
+model Message {
+  id             Int          @id @default(autoincrement())
+  conversationId Int
+  sender         ChatSender
+  userId         Int?
+  body           String       @db.Text
+  createdAt      DateTime     @default(now())
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user           User?        @relation(fields: [userId], references: [id])
+}
