@@ -8,6 +8,9 @@ export function SessionBar() {
   return (
     <>
       <header className="flex flex-wrap items-center justify-end gap-4 border-b border-stone-200 bg-white px-6 py-3 dark:border-stone-800 dark:bg-stone-900">
+        <Link to="/admin/pontos" className="link text-sm">
+          Pontos
+        </Link>
         {user?.role === 'ADMIN' && (
           <>
             <Link to="/admin/utilizadores" className="link text-sm">

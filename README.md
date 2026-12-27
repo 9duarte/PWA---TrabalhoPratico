@@ -48,6 +48,7 @@ cp server/.env.example server/.env   # ajustar utilizador e password do MySQL
 npm run db:generate
 npm run db:migrate                   # cria a base de dados e as tabelas
 npm run db:users -w server           # contas admin, gestor e utilizador (password: SEED_PASSWORD)
+npm run db:rooms -w server           # salas de exemplo, se ainda não houver nenhuma
 npm run dev                          # API em :3000, cliente em :5173
 ```
 

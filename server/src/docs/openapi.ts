@@ -1,4 +1,5 @@
 import { jsonBody } from './helpers.js';
+import { pointPaths } from './points.js';
 import { profilePaths } from './profile.js';
 import { userPaths } from './users.js';
 
@@ -11,6 +12,7 @@ export const openapi = {
   },
   paths: {
     ...userPaths,
+    ...pointPaths,
     ...profilePaths,
     '/auth/login': {
       post: {
