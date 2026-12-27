@@ -16,9 +16,9 @@ Cada um faz o backend, o frontend, os testes e o Swagger das suas áreas. Marcar
 
 ### Dia 2: autenticação e contas
 
-- [ ] Hash de passwords, login, logout, sessão JWT em cookie com expiração
-- [ ] Middleware `requireRole` (Admin, Gestor, Utilizador)
-- [ ] Contexto de sessão e rotas protegidas no cliente
+- [x] Hash de passwords, login, logout, sessão JWT em cookie com expiração
+- [x] Middleware `requireRole` (Admin, Gestor, Utilizador)
+- [x] Contexto de sessão e rotas protegidas no cliente
 - [ ] Registo (fica pendente) e aprovação/rejeição pelo Admin
 - [ ] Gestão de funcionários (criar, perfil, desativar; proteger o último Admin)
 - [ ] Meu perfil e alteração de password (terminar outras sessões)
