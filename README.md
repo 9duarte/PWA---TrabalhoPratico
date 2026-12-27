@@ -36,7 +36,7 @@ As permissões são verificadas na API.
 
 ## Tecnologias
 
-TypeScript em tudo. **API:** Node.js, Express (MVC), Prisma, MySQL, Zod, Swagger. **Cliente:** React, Vite, React Router. **Testes:** Vitest, React Testing Library, Supertest.
+TypeScript em tudo. **API:** Node.js, Express (MVC), Prisma, MySQL, Zod, Swagger. **Cliente:** React, Vite, React Router, Tailwind CSS. **Testes:** Vitest, React Testing Library, Supertest.
 
 ## Como correr
 
@@ -47,6 +47,7 @@ npm install
 cp server/.env.example server/.env   # ajustar utilizador e password do MySQL
 npm run db:generate
 npm run db:migrate                   # cria a base de dados e as tabelas
+npm run db:users -w server           # contas admin, gestor e utilizador (password: SEED_PASSWORD)
 npm run dev                          # API em :3000, cliente em :5173
 ```
 

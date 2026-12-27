@@ -2,7 +2,52 @@ export const openapi = {
   openapi: '3.0.3',
   info: { title: 'API do Museu', version: '0.1.0' },
   servers: [{ url: '/api' }],
+  components: {
+    securitySchemes: { session: { type: 'apiKey', in: 'cookie', name: 'museu_session' } },
+  },
   paths: {
+    '/auth/login': {
+      post: {
+        summary: 'Iniciar sessão com nome de utilizador ou email',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['identifier', 'password'],
+                properties: {
+                  identifier: { type: 'string' },
+                  password: { type: 'string', format: 'password' },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': { description: 'Sessão criada (cookie httpOnly, 8 horas)' },
+          '400': { description: 'Dados inválidos' },
+          '401': { description: 'Credenciais inválidas' },
+          '403': { description: 'Conta pendente ou desativada' },
+        },
+      },
+    },
+    '/auth/logout': {
+      post: {
+        summary: 'Terminar sessão',
+        responses: { '204': { description: 'Sessão terminada' } },
+      },
+    },
+    '/auth/me': {
+      get: {
+        summary: 'Utilizador autenticado',
+        security: [{ session: [] }],
+        responses: {
+          '200': { description: 'Dados do utilizador' },
+          '401': { description: 'Sessão inválida ou expirada' },
+        },
+      },
+    },
     '/health': {
       get: {
         summary: 'Verifica se a API está ativa',
