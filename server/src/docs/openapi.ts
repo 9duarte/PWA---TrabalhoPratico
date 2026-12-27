@@ -1,4 +1,5 @@
 import { jsonBody } from './helpers.js';
+import { userPaths } from './users.js';
 
 export const openapi = {
   openapi: '3.0.3',
@@ -8,6 +9,7 @@ export const openapi = {
     securitySchemes: { session: { type: 'apiKey', in: 'cookie', name: 'museu_session' } },
   },
   paths: {
+    ...userPaths,
     '/auth/login': {
       post: {
         summary: 'Iniciar sessão com nome de utilizador ou email',

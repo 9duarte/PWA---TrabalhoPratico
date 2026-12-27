@@ -21,6 +21,7 @@ Princípio: **o que tem histórico não se apaga, arquiva-se** (sai do guia, man
 | Stock a zero                                 | Visível como "Esgotado"                                                      |
 | Preço muda com o produto no carrinho         | O servidor recalcula e avisa antes de confirmar                              |
 | Estados da encomenda                         | Só avançam: confirmada → pronta → entregue                                   |
+| Rejeitar um pedido de acesso                 | O pedido é apagado (nunca chegou a ser conta); o nome fica livre             |
 | "Apagar" uma conta                           | Só desativar; as sessões terminam logo                                       |
 | Desativar-se a si próprio ou o último Admin  | Bloqueado                                                                    |
 | Utilizador quer alterar conteúdo publicado   | Não pode; só edita rascunhos (o mais simples e fiel ao enunciado)            |
