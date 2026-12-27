@@ -1,5 +1,7 @@
 import { Router } from 'express';
 import { getHealth } from '../controllers/health.controller.js';
+import { filesRouter } from './files.routes.js';
+import { museumRouter } from './museum.routes.js';
 import { authRouter } from './auth.routes.js';
 import { profileRouter } from './profile.routes.js';
 import { usersRouter } from './users.routes.js';
@@ -7,6 +9,8 @@ import { usersRouter } from './users.routes.js';
 export const router = Router();
 
 router.get('/health', getHealth);
+router.use('/museum', museumRouter);
+router.use('/files', filesRouter);
 router.use('/auth', authRouter);
 router.use('/users', usersRouter);
 router.use('/profile', profileRouter);
