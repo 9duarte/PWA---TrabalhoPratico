@@ -36,5 +36,8 @@ export const pointPaths = {
       parameters: [id],
       requestBody: jsonBody(fields),
     }),
+    delete: operation('Apagar, ou arquivar se tiver histórico (Admin e Gestor)', {
+      parameters: [id],
+    }),
   },
 };

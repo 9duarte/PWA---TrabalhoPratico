@@ -58,6 +58,23 @@ export default function PointsPage() {
     reload();
   }
 
+  async function remove(point: Point) {
+    const question = `Apagar "${point.title}"? Se já tiver visitas ou respostas, fica arquivado.`;
+    if (!window.confirm(question)) return;
+    setNotice('');
+    setActionError('');
+    try {
+      const { result } = await api<{ result: 'deleted' | 'archived' }>(
+        `/points/${point.id}`,
+        'DELETE',
+      );
+      setNotice(result === 'archived' ? 'O ponto tem histórico e foi arquivado' : 'Ponto apagado');
+    } catch (err) {
+      setActionError((err as Error).message);
+    }
+    reload();
+  }
+
   // O Utilizador só altera rascunhos (a API também o impede)
   const canEdit = (point: Point) =>
     point.status !== 'ARCHIVED' && (user?.role !== 'STAFF' || point.status === 'DRAFT');
@@ -164,6 +181,11 @@ export default function PointsPage() {
                       {point.status === 'DRAFT' && 'Publicar'}
                       {point.status === 'PUBLISHED' && 'Despublicar'}
                       {point.status === 'ARCHIVED' && 'Recuperar'}
+                    </button>
+                  )}
+                  {user?.role !== 'STAFF' && point.status !== 'ARCHIVED' && (
+                    <button className="link ml-3 cursor-pointer" onClick={() => void remove(point)}>
+                      Apagar
                     </button>
                   )}
                 </td>

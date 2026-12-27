@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { Prisma } from '../generated/prisma/client.js';
 import type { SessionUser } from '../middleware/auth.js';
 import { prisma } from '../models/prisma.js';
+import { deletePoint } from '../services/deletion.js';
 import { HttpError } from '../services/errors.js';
 import {
   assertEditable,
@@ -126,4 +127,8 @@ export async function changePointStatus(req: Request, res: Response) {
     warnings.push('A sala não está publicada: os visitantes ainda não veem este ponto');
   }
   res.json({ point, warnings });
+}
+
+export async function removePoint(req: Request, res: Response) {
+  res.json({ result: await deletePoint(id.parse(req.params.id)) });
 }

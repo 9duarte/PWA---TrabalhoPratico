@@ -5,6 +5,7 @@ import {
   getPoint,
   listPointRooms,
   listPoints,
+  removePoint,
   updatePoint,
 } from '../controllers/points.controller.js';
 import { requireRole } from '../middleware/auth.js';
@@ -18,3 +19,4 @@ pointsRouter.get('/:id', getPoint);
 pointsRouter.post('/', createPoint);
 pointsRouter.put('/:id', updatePoint);
 pointsRouter.patch('/:id/status', requireRole('ADMIN', 'MANAGER'), changePointStatus);
+pointsRouter.delete('/:id', requireRole('ADMIN', 'MANAGER'), removePoint);
