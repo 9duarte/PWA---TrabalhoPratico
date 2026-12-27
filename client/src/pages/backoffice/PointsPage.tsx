@@ -5,6 +5,7 @@ import type { Page } from '../../api/users';
 import { Alert } from '../../components/Alert';
 import { Pagination } from '../../components/Pagination';
 import { PointForm } from '../../components/PointForm';
+import { PointQr } from '../../components/PointQr';
 import { Select } from '../../components/Select';
 import { useApi } from '../../hooks/useApi';
 import { useAuth } from '../../hooks/useAuth';
@@ -25,6 +26,7 @@ export default function PointsPage() {
   const [editing, setEditing] = useState<Point | 'new' | null>(null);
 
   const [notice, setNotice] = useState('');
+  const [qrPoint, setQrPoint] = useState<Point | null>(null);
   const [actionError, setActionError] = useState('');
 
   const query = new URLSearchParams({ page: String(page) });
@@ -102,6 +104,8 @@ export default function PointsPage() {
         />
       )}
 
+      {qrPoint && <PointQr key={qrPoint.id} point={qrPoint} onClose={() => setQrPoint(null)} />}
+
       <div className="grid gap-2 sm:grid-cols-5">
         <input
           className="field"
@@ -166,6 +170,11 @@ export default function PointsPage() {
                 <td className="p-2">{categoryNames[point.category]}</td>
                 <td className="p-2">{statusNames[point.status]}</td>
                 <td className="p-2 whitespace-nowrap">
+                  {point.status !== 'ARCHIVED' && (
+                    <button className="link mr-3 cursor-pointer" onClick={() => setQrPoint(point)}>
+                      QR
+                    </button>
+                  )}
                   {canEdit(point) && (
                     <button className="link cursor-pointer" onClick={() => setEditing(point)}>
                       Editar
