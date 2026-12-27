@@ -19,9 +19,9 @@ Cada um faz o backend, o frontend, os testes e o Swagger das suas áreas. Marcar
 - [x] Hash de passwords, login, logout, sessão JWT em cookie com expiração
 - [x] Middleware `requireRole` (Admin, Gestor, Utilizador)
 - [x] Contexto de sessão e rotas protegidas no cliente
-- [ ] Registo (fica pendente) e aprovação/rejeição pelo Admin
-- [ ] Gestão de funcionários (criar, perfil, desativar; proteger o último Admin)
-- [ ] Meu perfil e alteração de password (terminar outras sessões)
+- [x] Registo (fica pendente) e aprovação/rejeição pelo Admin
+- [x] Gestão de funcionários (criar, perfil, desativar; proteger o último Admin)
+- [x] Meu perfil e alteração de password (terminar outras sessões)
 
 ### Dias 3-4: pontos de interesse
 
@@ -59,7 +59,7 @@ Cada um faz o backend, o frontend, os testes e o Swagger das suas áreas. Marcar
 
 ### Testes obrigatórios
 
-- [ ] Autenticação e permissões
+- [x] Autenticação e permissões
 - [ ] Visitantes não veem rascunhos
 - [ ] Pontuação sem duplicação
 

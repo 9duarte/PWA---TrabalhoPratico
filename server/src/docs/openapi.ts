@@ -1,3 +1,7 @@
+import { jsonBody } from './helpers.js';
+import { profilePaths } from './profile.js';
+import { userPaths } from './users.js';
+
 export const openapi = {
   openapi: '3.0.3',
   info: { title: 'API do Museu', version: '0.1.0' },
@@ -6,6 +10,8 @@ export const openapi = {
     securitySchemes: { session: { type: 'apiKey', in: 'cookie', name: 'museu_session' } },
   },
   paths: {
+    ...userPaths,
+    ...profilePaths,
     '/auth/login': {
       post: {
         summary: 'Iniciar sessão com nome de utilizador ou email',
@@ -29,6 +35,17 @@ export const openapi = {
           '400': { description: 'Dados inválidos' },
           '401': { description: 'Credenciais inválidas' },
           '403': { description: 'Conta pendente ou desativada' },
+        },
+      },
+    },
+    '/auth/register': {
+      post: {
+        summary: 'Pedir acesso (fica pendente de aprovação)',
+        requestBody: jsonBody(['name', 'username', 'email', 'password']),
+        responses: {
+          '201': { description: 'Pedido registado' },
+          '400': { description: 'Dados inválidos' },
+          '409': { description: 'Utilizador ou email já usados' },
         },
       },
     },

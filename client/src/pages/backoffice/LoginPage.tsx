@@ -1,70 +1,43 @@
-import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation } from 'react-router';
+import { Alert } from '../../components/Alert';
+import { CenteredCard } from '../../components/CenteredCard';
+import { Field } from '../../components/Field';
 import { useAuth } from '../../hooks/useAuth';
+import { useSubmit } from '../../hooks/useSubmit';
 
 export default function LoginPage() {
   const { user, loading, login } = useAuth();
   const location = useLocation();
-  const [error, setError] = useState('');
-  const [sending, setSending] = useState(false);
+  const { onSubmit, sending, error } = useSubmit((data) => login(data.identifier!, data.password!));
 
   if (loading) return <p>A carregar…</p>;
   // Volta à página que pediu o login
   if (user) return <Navigate to={location.state?.from ?? '/admin'} replace />;
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    setError('');
-    setSending(true);
-    try {
-      await login(String(form.get('identifier')), String(form.get('password')));
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Não foi possível entrar');
-      setSending(false);
-    }
-  }
-
   return (
-    <main className="flex min-h-screen items-center justify-center p-4">
-      <div className="card w-full max-w-sm">
-        <h1 className="text-center">Acesso ao backoffice</h1>
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <label className="block text-sm font-medium">
-            Utilizador ou email
-            <input name="identifier" autoComplete="username" required className="field" />
-          </label>
-          <label className="block text-sm font-medium">
-            Password
-            <input
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              required
-              className="field"
-            />
-          </label>
-          {error && (
-            <p
-              role="alert"
-              className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300"
-            >
-              {error}
-            </p>
-          )}
-          <button disabled={sending} className="btn btn-primary w-full">
-            {sending ? 'A entrar…' : 'Entrar'}
-          </button>
-        </form>
-        <p className="mt-6 flex justify-between text-sm">
-          <Link to="/login/qr" className="link">
-            Entrar com QR Code
-          </Link>
-          <Link to="/registo" className="link">
-            Pedir registo
-          </Link>
-        </p>
-      </div>
-    </main>
+    <CenteredCard title="Acesso ao backoffice">
+      <form onSubmit={onSubmit} className="space-y-4">
+        <Field label="Utilizador ou email" name="identifier" autoComplete="username" required />
+        <Field
+          label="Password"
+          name="password"
+          type="password"
+          autoComplete="current-password"
+          required
+        />
+        <Alert text={error} />
+        <button disabled={sending} className="btn btn-primary w-full">
+          {sending ? 'A entrar…' : 'Entrar'}
+        </button>
+      </form>
+      <p className="flex justify-between text-sm">
+        <Link to="/login/qr" className="link">
+          Entrar com QR Code
+        </Link>
+        <Link to="/registo" className="link">
+          Pedir registo
+        </Link>
+      </p>
+    </CenteredCard>
   );
 }
