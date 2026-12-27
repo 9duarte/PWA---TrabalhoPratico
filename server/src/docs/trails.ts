@@ -30,7 +30,11 @@ export const trailPaths = {
       security,
       parameters: [
         queryParam('search', 'Texto no nome ou na descrição'),
-        queryParam('status', 'Estado', ['DRAFT', 'PUBLISHED']),
+        queryParam('status', 'Estado (sem isto, todos menos os arquivados)', [
+          'DRAFT',
+          'PUBLISHED',
+          'ARCHIVED',
+        ]),
         queryParam('sort', 'Campo de ordenação', ['name', 'durationMinutes', 'status', 'id']),
         queryParam('order', 'Sentido', ['asc', 'desc']),
         queryParam('page', 'Página, a começar em 1'),
@@ -73,27 +77,26 @@ export const trailPaths = {
         '200': ok({ trail, warnings: [] }),
         '400': invalid,
         '404': notFound,
+        '409': errorResponse('Está arquivado', 'Recupere o percurso antes de o editar'),
         ...staffErrors,
       },
     },
     delete: {
-      summary: 'Apagar um percurso (Admin e Gestor); os pontos ficam',
+      summary: 'Apagar um percurso, ou arquivar se tiver histórico (Admin e Gestor)',
+      description:
+        'Fica arquivado (result: "archived") se já foi concluído ou se há visitantes a fazê-lo. Os pontos ficam sempre.',
       security,
       parameters: [pathId],
       responses: {
         '200': ok({ result: 'deleted' }),
         '404': notFound,
-        '409': errorResponse(
-          'Já foi concluído',
-          'O percurso já foi concluído por visitantes e não pode ser apagado',
-        ),
         ...staffErrors,
       },
     },
   },
   '/trails/{id}/status': {
     patch: {
-      summary: 'Publicar ou despublicar (Admin e Gestor)',
+      summary: 'Publicar, despublicar ou recuperar um arquivado (Admin e Gestor)',
       security,
       parameters: [pathId],
       requestBody: { required: true, ...jsonExample({ status: 'PUBLISHED' }) },

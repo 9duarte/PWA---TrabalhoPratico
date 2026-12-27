@@ -9,9 +9,8 @@ import { TrailForm } from '../../components/TrailForm';
 import { useContentActions } from '../../hooks/useContentActions';
 import { useList } from '../../hooks/useList';
 
-const { DRAFT, PUBLISHED } = contentStatusNames;
 const filters: Filter[] = [
-  { name: 'status', label: 'Estado', empty: 'Todos os estados', options: { DRAFT, PUBLISHED } },
+  { name: 'status', label: 'Estado', empty: 'Todos menos arquivados', options: contentStatusNames },
 ];
 
 export default function TrailsPage() {
@@ -44,11 +43,12 @@ export default function TrailsPage() {
               'Os visitantes deixam de ver o percurso. Os pontos continuam visíveis.',
             )
           }
+          onRecover={() => void actions.recover(trail.id)}
           onRemove={() =>
             actions.askRemove(
               trail.id,
               `Apagar "${trail.name}"?`,
-              'Os pontos do percurso não são apagados.',
+              'Se já foi concluído, ou se há visitantes a fazê-lo, fica arquivado. Os pontos não são apagados.',
             )
           }
         />

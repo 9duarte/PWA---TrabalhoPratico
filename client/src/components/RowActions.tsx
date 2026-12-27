@@ -9,10 +9,20 @@ interface Props {
   onPublish: () => void;
   onUnpublish: () => void;
   onRemove: () => void;
+  /** Só para conteúdos que podem ficar arquivados. */
+  onRecover?: () => void;
 }
 
 /** Botões de uma linha, conforme o perfil. A API volta sempre a verificar as permissões. */
-export function RowActions({ name, status, onEdit, onPublish, onUnpublish, onRemove }: Props) {
+export function RowActions({
+  name,
+  status,
+  onEdit,
+  onPublish,
+  onUnpublish,
+  onRemove,
+  onRecover,
+}: Props) {
   const { user } = useAuth();
   const isStaff = user?.role === 'STAFF';
 
@@ -26,6 +36,11 @@ export function RowActions({ name, status, onEdit, onPublish, onUnpublish, onRem
       {text}
     </button>
   );
+
+  // Um arquivado só se pode recuperar
+  if (status === 'ARCHIVED') {
+    return !isStaff && onRecover ? button('Recuperar', onRecover) : null;
+  }
 
   return (
     <div className="flex gap-3 whitespace-nowrap">

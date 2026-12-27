@@ -50,6 +50,9 @@ export function editTrail(id: number, role: Role, { pointIds, ...data }: TrailDa
   return prisma.$transaction(async (tx) => {
     const trail = await tx.trail.findUnique({ where: { id }, select: { status: true } });
     if (!trail) throw new HttpError(404, 'Percurso não encontrado');
+    if (trail.status === 'ARCHIVED') {
+      throw new HttpError(409, 'Recupere o percurso antes de o editar');
+    }
     if (role === 'STAFF' && trail.status !== 'DRAFT') {
       throw new HttpError(403, 'Só pode editar rascunhos');
     }
@@ -67,7 +70,7 @@ export function editTrail(id: number, role: Role, { pointIds, ...data }: TrailDa
   }, serializable);
 }
 
-/** Só se publica um percurso que os visitantes consigam fazer: com um ponto visível, pelo menos. */
+/** Também recupera um percurso arquivado. Só se publica um percurso que os visitantes consigam fazer: com um ponto visível, pelo menos. */
 export function setTrailStatus(id: number, status: 'DRAFT' | 'PUBLISHED') {
   return prisma.$transaction(async (tx) => {
     const { count } = await tx.trail.updateMany({ where: { id }, data: { status } });
@@ -79,17 +82,31 @@ export function setTrailStatus(id: number, status: 'DRAFT' | 'PUBLISHED') {
   }, serializable);
 }
 
-/** Apaga o percurso; os pontos ficam. */
-export function deleteTrail(id: number) {
+/**
+ * Apaga o percurso; os pontos ficam. Se já foi concluído, ou se há visitantes a fazê-lo,
+ * fica arquivado: sai do guia, mas as distinções e as estatísticas mantêm-se.
+ */
+export function deleteTrail(id: number): Promise<'deleted' | 'archived'> {
+  // Serializável: uma conclusão registada a meio não pode perder o percurso
   return prisma.$transaction(async (tx) => {
     const trail = await tx.trail.findUnique({
       where: { id },
-      select: { _count: { select: { completions: true } } },
+      select: {
+        _count: {
+          select: {
+            completions: true,
+            activeSessions: { where: { expiresAt: { gt: new Date() } } },
+          },
+        },
+      },
     });
     if (!trail) throw new HttpError(404, 'Percurso não encontrado');
-    if (trail._count.completions) {
-      throw new HttpError(409, 'O percurso já foi concluído por visitantes e não pode ser apagado');
+
+    if (trail._count.completions || trail._count.activeSessions) {
+      await tx.trail.update({ where: { id }, data: { status: 'ARCHIVED' } });
+      return 'archived';
     }
     await tx.trail.delete({ where: { id } });
+    return 'deleted';
   }, serializable);
 }

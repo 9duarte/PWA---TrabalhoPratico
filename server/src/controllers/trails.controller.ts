@@ -10,7 +10,7 @@ const id = z.coerce.number().int().positive();
 
 const listSchema = z.object({
   search: z.string().trim().max(100).default(''),
-  status: z.enum(['DRAFT', 'PUBLISHED']).optional(),
+  status: z.enum(['DRAFT', 'PUBLISHED', 'ARCHIVED']).optional(),
   sort: z.enum(['name', 'durationMinutes', 'status', 'id']).default('name'),
   order: z.enum(['asc', 'desc']).default('asc'),
   page: z.coerce.number().int().positive().default(1),
@@ -57,7 +57,8 @@ async function findTrail(trailId: number) {
 export async function listTrails(req: Request, res: Response) {
   const { search, status, sort, order, page, pageSize } = listSchema.parse(req.query);
   const where: Prisma.TrailWhereInput = {
-    status,
+    // Os arquivados só aparecem quando se pedem
+    status: status ?? { not: 'ARCHIVED' },
     OR: search
       ? [{ name: { contains: search } }, { description: { contains: search } }]
       : undefined,
@@ -111,6 +112,5 @@ export async function changeTrailStatus(req: Request, res: Response) {
 }
 
 export async function removeTrail(req: Request, res: Response) {
-  await deleteTrail(id.parse(req.params.id));
-  res.json({ result: 'deleted' });
+  res.json({ result: await deleteTrail(id.parse(req.params.id)) });
 }

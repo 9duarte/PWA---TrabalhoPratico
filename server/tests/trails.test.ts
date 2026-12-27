@@ -5,6 +5,8 @@ import { account, sessionCookie } from './helpers.js';
 const db = vi.hoisted(() => ({
   user: { findUnique: vi.fn() },
   trail: {
+    findMany: vi.fn(),
+    count: vi.fn(),
     findUnique: vi.fn(),
     create: vi.fn(),
     update: vi.fn(),
@@ -21,7 +23,7 @@ const { app } = await import('../src/app.js');
 
 const data = { name: 'Destaques', description: 'A não perder.', durationMinutes: 45 };
 const form = { ...data, pointIds: [7, 3] };
-const trail = { id: 1, status: 'DRAFT', points: [], _count: { completions: 0 } };
+const trail = { id: 1, status: 'DRAFT', points: [], _count: { completions: 0, activeSessions: 0 } };
 let cookie: string;
 
 const as = (role: string) => db.user.findUnique.mockResolvedValue(account(role));
@@ -38,7 +40,7 @@ beforeEach(async () => {
   cookie = await sessionCookie();
 });
 
-const call = (method: 'post' | 'put' | 'patch' | 'delete', path = '', body?: object) =>
+const call = (method: 'get' | 'post' | 'put' | 'patch' | 'delete', path = '', body?: object) =>
   request(app)[method](`/api/trails${path}`).set('Cookie', cookie).send(body);
 
 describe('criar e editar percursos', () => {
@@ -101,7 +103,7 @@ describe('criar e editar percursos', () => {
   });
 });
 
-describe('publicar e apagar percursos', () => {
+describe('publicar percursos', () => {
   it('o Utilizador não publica nem apaga', async () => {
     as('STAFF');
     expect((await call('patch', '/1/status', { status: 'PUBLISHED' })).status).toBe(403);
@@ -115,11 +117,40 @@ describe('publicar e apagar percursos', () => {
     expect((await call('patch', '/1/status', { status: 'PUBLISHED' })).status).toBe(409);
     expect((await call('patch', '/1/status', { status: 'DRAFT' })).status).toBe(200);
   });
+});
 
-  it('não se apaga um percurso já concluído', async () => {
-    expect((await call('delete', '/1')).status).toBe(200);
-    db.trail.findUnique.mockResolvedValue({ ...trail, _count: { completions: 2 } });
-    expect((await call('delete', '/1')).status).toBe(409);
-    expect(db.trail.delete).toHaveBeenCalledOnce();
+describe('apagar e arquivar percursos', () => {
+  it('sem histórico, apaga', async () => {
+    expect((await call('delete', '/1')).body).toEqual({ result: 'deleted' });
+    expect(db.trail.delete).toHaveBeenCalledWith({ where: { id: 1 } });
+  });
+
+  it.each([
+    { completions: 2, activeSessions: 0 },
+    { completions: 0, activeSessions: 1 },
+  ])('com conclusões ou visitantes a fazê-lo, arquiva (%o)', async (_count) => {
+    db.trail.findUnique.mockResolvedValue({ ...trail, _count });
+    expect((await call('delete', '/1')).body).toEqual({ result: 'archived' });
+    expect(db.trail.update).toHaveBeenCalledWith({
+      where: { id: 1 },
+      data: { status: 'ARCHIVED' },
+    });
+    expect(db.trail.delete).not.toHaveBeenCalled();
+  });
+
+  it('um arquivado não se edita sem o recuperar', async () => {
+    db.trail.findUnique.mockResolvedValue({ ...trail, status: 'ARCHIVED' });
+    expect((await call('put', '/1', form)).status).toBe(409);
+    expect(db.trail.update).not.toHaveBeenCalled();
+    expect((await call('patch', '/1/status', { status: 'DRAFT' })).status).toBe(200);
+  });
+
+  it('a listagem só mostra os arquivados quando se pedem', async () => {
+    db.trail.findMany.mockResolvedValue([]);
+    db.trail.count.mockResolvedValue(0);
+    await call('get');
+    await call('get', '?status=ARCHIVED');
+    const statuses = db.trail.findMany.mock.calls.map(([query]) => query.where.status);
+    expect(statuses).toEqual([{ not: 'ARCHIVED' }, 'ARCHIVED']);
   });
 });

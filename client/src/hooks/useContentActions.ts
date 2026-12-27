@@ -8,7 +8,7 @@ interface Question {
   onConfirm: () => Promise<void>;
 }
 
-/** Publicar, despublicar e apagar um conteúdo, com confirmação quando os visitantes são afetados. */
+/** Publicar, despublicar, recuperar e apagar um conteúdo, com confirmação quando os visitantes são afetados. */
 export function useContentActions(path: string, onChanged: () => void) {
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
@@ -28,6 +28,15 @@ export function useContentActions(path: string, onChanged: () => void) {
     onChanged();
   }
 
+  async function run(action: () => Promise<void>) {
+    clear();
+    try {
+      await action();
+    } catch (err) {
+      setError((err as Error).message);
+    }
+  }
+
   return {
     showNotice: (text: string) => {
       clear();
@@ -37,14 +46,9 @@ export function useContentActions(path: string, onChanged: () => void) {
     error,
     question,
     closeQuestion: () => setQuestion(null),
-    publish: async (id: number) => {
-      clear();
-      try {
-        await setStatus(id, 'PUBLISHED', 'Publicado');
-      } catch (err) {
-        setError((err as Error).message);
-      }
-    },
+    publish: (id: number) => run(() => setStatus(id, 'PUBLISHED', 'Publicado')),
+    /** Tira do arquivo; volta como rascunho, para ser revisto antes de publicar. */
+    recover: (id: number) => run(() => setStatus(id, 'DRAFT', 'Recuperado como rascunho')),
     askUnpublish: (id: number, title: string, text: string) => {
       clear();
       setQuestion({
