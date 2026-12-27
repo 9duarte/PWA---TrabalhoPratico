@@ -28,3 +28,15 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
   res.locals.user = { id, name, username, email, role } satisfies SessionUser;
   next();
 }
+
+/** Exige sessão e um dos perfis indicados (401 sem sessão, 403 sem permissão). */
+export function requireRole(...roles: Role[]) {
+  return (req: Request, res: Response, next: NextFunction) =>
+    requireAuth(req, res, () => {
+      if (!roles.includes((res.locals.user as SessionUser).role)) {
+        res.status(403).json({ error: 'Sem permissão para esta operação' });
+        return;
+      }
+      next();
+    });
+}
