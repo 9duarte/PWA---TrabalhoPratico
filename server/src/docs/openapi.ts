@@ -1,3 +1,5 @@
+import { jsonBody } from './helpers.js';
+
 export const openapi = {
   openapi: '3.0.3',
   info: { title: 'API do Museu', version: '0.1.0' },
@@ -29,6 +31,17 @@ export const openapi = {
           '400': { description: 'Dados inválidos' },
           '401': { description: 'Credenciais inválidas' },
           '403': { description: 'Conta pendente ou desativada' },
+        },
+      },
+    },
+    '/auth/register': {
+      post: {
+        summary: 'Pedir acesso (fica pendente de aprovação)',
+        requestBody: jsonBody(['name', 'username', 'email', 'password']),
+        responses: {
+          '201': { description: 'Pedido registado' },
+          '400': { description: 'Dados inválidos' },
+          '409': { description: 'Utilizador ou email já usados' },
         },
       },
     },
