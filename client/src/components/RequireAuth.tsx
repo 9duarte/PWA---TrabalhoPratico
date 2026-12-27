@@ -13,7 +13,7 @@ export function RequireAuth({ roles }: { roles?: Role[] }) {
     // O Utilizador não tem dashboard: entra nos pontos de interesse
     if (pathname === '/admin') return <Navigate to="/admin/pontos" replace />;
     return (
-      <main>
+      <main className="mx-auto max-w-3xl space-y-3 p-6">
         <h1>Sem permissão</h1>
         <p>O seu perfil não tem acesso a esta página.</p>
       </main>

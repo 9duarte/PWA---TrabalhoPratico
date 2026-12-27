@@ -26,29 +26,45 @@ export default function LoginPage() {
   }
 
   return (
-    <main>
-      <h1>Acesso ao backoffice</h1>
-      <form onSubmit={handleSubmit}>
-        <p>
-          <label>
+    <main className="flex min-h-screen items-center justify-center p-4">
+      <div className="card w-full max-w-sm">
+        <h1 className="text-center">Acesso ao backoffice</h1>
+        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          <label className="block text-sm font-medium">
             Utilizador ou email
-            <br />
-            <input name="identifier" autoComplete="username" required />
+            <input name="identifier" autoComplete="username" required className="field" />
           </label>
-        </p>
-        <p>
-          <label>
+          <label className="block text-sm font-medium">
             Password
-            <br />
-            <input name="password" type="password" autoComplete="current-password" required />
+            <input
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              required
+              className="field"
+            />
           </label>
+          {error && (
+            <p
+              role="alert"
+              className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300"
+            >
+              {error}
+            </p>
+          )}
+          <button disabled={sending} className="btn btn-primary w-full">
+            {sending ? 'A entrar…' : 'Entrar'}
+          </button>
+        </form>
+        <p className="mt-6 flex justify-between text-sm">
+          <Link to="/login/qr" className="link">
+            Entrar com QR Code
+          </Link>
+          <Link to="/registo" className="link">
+            Pedir registo
+          </Link>
         </p>
-        {error && <p role="alert">{error}</p>}
-        <button disabled={sending}>{sending ? 'A entrar…' : 'Entrar'}</button>
-      </form>
-      <p>
-        <Link to="/login/qr">Entrar com QR Code</Link> · <Link to="/registo">Pedir registo</Link>
-      </p>
+      </div>
     </main>
   );
 }

@@ -36,7 +36,7 @@ As permissões são verificadas na API.
 
 ## Tecnologias
 
-TypeScript em tudo. **API:** Node.js, Express (MVC), Prisma, MySQL, Zod, Swagger. **Cliente:** React, Vite, React Router. **Testes:** Vitest, React Testing Library, Supertest.
+TypeScript em tudo. **API:** Node.js, Express (MVC), Prisma, MySQL, Zod, Swagger. **Cliente:** React, Vite, React Router, Tailwind CSS. **Testes:** Vitest, React Testing Library, Supertest.
 
 ## Como correr
 
