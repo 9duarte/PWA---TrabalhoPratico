@@ -9,6 +9,7 @@ import {
   assertRoomAvailable,
   defaultSections,
   generateCode,
+  setPointStatus,
 } from '../services/points.js';
 
 export const pointCategories = [
@@ -110,4 +111,19 @@ export async function updatePoint(req: Request, res: Response) {
   const { count } = await prisma.point.updateMany({ where: { id: pointId, status }, data });
   if (!count) throw new HttpError(409, 'O ponto foi alterado entretanto. Tente novamente');
   res.json({ point: await findPoint(pointId) });
+}
+
+export async function changePointStatus(req: Request, res: Response) {
+  const pointId = id.parse(req.params.id);
+  const { status } = z.object({ status: z.enum(['DRAFT', 'PUBLISHED']) }).parse(req.body);
+  const { hiddenTrails } = await setPointStatus(pointId, status);
+  const point = await findPoint(pointId);
+
+  const warnings = hiddenTrails.map(
+    (name) => `O percurso "${name}" ficou sem pontos publicados e passou a rascunho`,
+  );
+  if (status === 'PUBLISHED' && point.room.status !== 'PUBLISHED') {
+    warnings.push('A sala não está publicada: os visitantes ainda não veem este ponto');
+  }
+  res.json({ point, warnings });
 }

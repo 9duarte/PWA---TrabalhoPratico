@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import {
+  changePointStatus,
   createPoint,
   getPoint,
   listPointRooms,
@@ -16,3 +17,4 @@ pointsRouter.get('/rooms', listPointRooms);
 pointsRouter.get('/:id', getPoint);
 pointsRouter.post('/', createPoint);
 pointsRouter.put('/:id', updatePoint);
+pointsRouter.patch('/:id/status', requireRole('ADMIN', 'MANAGER'), changePointStatus);

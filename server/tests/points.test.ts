@@ -6,6 +6,8 @@ const db = vi.hoisted(() => ({
   user: { findUnique: vi.fn() },
   room: { findUnique: vi.fn(), findMany: vi.fn() },
   point: { findUnique: vi.fn(), create: vi.fn(), updateMany: vi.fn() },
+  trail: { findMany: vi.fn(), updateMany: vi.fn() },
+  $transaction: vi.fn(),
 }));
 vi.mock('../src/models/prisma.js', () => ({ prisma: db }));
 
@@ -21,6 +23,7 @@ beforeEach(async () => {
   db.point.findUnique.mockResolvedValue({ id: 7, status: 'DRAFT' });
   db.point.create.mockResolvedValue({ id: 7 });
   db.point.updateMany.mockResolvedValue({ count: 1 });
+  db.$transaction.mockImplementation((run: (tx: typeof db) => unknown) => run(db));
   cookie = await sessionCookie();
 });
 
@@ -52,5 +55,37 @@ describe('pontos de interesse', () => {
     db.user.findUnique.mockResolvedValue(account('MANAGER'));
     db.point.findUnique.mockResolvedValue({ id: 7, status: 'PUBLISHED' });
     expect((await update()).status).toBe(200);
+  });
+});
+
+describe('publicação de pontos', () => {
+  const setStatus = (status: string) =>
+    request(app).patch('/api/points/7/status').set('Cookie', cookie).send({ status });
+
+  beforeEach(() => {
+    db.user.findUnique.mockResolvedValue(account('MANAGER'));
+    db.point.findUnique.mockResolvedValue({ id: 7, room: { status: 'PUBLISHED' } });
+    db.trail.findMany.mockResolvedValue([]);
+  });
+
+  it('o Utilizador não pode publicar', async () => {
+    db.user.findUnique.mockResolvedValue(account('STAFF'));
+    expect((await setStatus('PUBLISHED')).status).toBe(403);
+    expect(db.point.updateMany).not.toHaveBeenCalled();
+  });
+
+  it('despublicar o último ponto de um percurso despublica o percurso', async () => {
+    db.trail.findMany.mockResolvedValue([{ id: 3, name: 'Destaques' }]);
+    const res = await setStatus('DRAFT');
+    expect(res.body.warnings[0]).toContain('Destaques');
+    expect(db.trail.updateMany).toHaveBeenCalledWith({
+      where: { id: { in: [3] } },
+      data: { status: 'DRAFT' },
+    });
+  });
+
+  it('avisa quando a sala não está publicada', async () => {
+    db.point.findUnique.mockResolvedValue({ id: 7, room: { status: 'DRAFT' } });
+    expect((await setStatus('PUBLISHED')).body.warnings).toHaveLength(1);
   });
 });

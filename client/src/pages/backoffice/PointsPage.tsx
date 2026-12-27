@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { api } from '../../api/http';
 import { categoryNames, statusNames, type Point, type Room } from '../../api/points';
 import type { Page } from '../../api/users';
 import { Alert } from '../../components/Alert';
@@ -23,6 +24,9 @@ export default function PointsPage() {
   // null: formulário fechado; 'new': ponto novo
   const [editing, setEditing] = useState<Point | 'new' | null>(null);
 
+  const [notice, setNotice] = useState('');
+  const [actionError, setActionError] = useState('');
+
   const query = new URLSearchParams({ page: String(page) });
   for (const [key, value] of Object.entries(filters)) if (value) query.set(key, value);
   if (filters.sort === 'id') query.set('order', 'desc');
@@ -34,6 +38,24 @@ export default function PointsPage() {
   function filter(key: keyof typeof filters, value: string) {
     setFilters({ ...filters, [key]: value });
     setPage(1);
+  }
+
+  async function setStatus(point: Point, status: 'DRAFT' | 'PUBLISHED') {
+    setNotice('');
+    setActionError('');
+    try {
+      const { warnings } = await api<{ warnings: string[] }>(
+        `/points/${point.id}/status`,
+        'PATCH',
+        {
+          status,
+        },
+      );
+      setNotice(warnings.join('. '));
+    } catch (err) {
+      setActionError((err as Error).message);
+    }
+    reload();
   }
 
   // O Utilizador só altera rascunhos (a API também o impede)
@@ -101,7 +123,8 @@ export default function PointsPage() {
         />
       </div>
 
-      <Alert text={error} />
+      <Alert text={error || actionError} />
+      <Alert kind="success" text={notice} />
 
       <div className="card overflow-x-auto">
         <table className="w-full text-left text-sm">
@@ -129,6 +152,18 @@ export default function PointsPage() {
                   {canEdit(point) && (
                     <button className="link cursor-pointer" onClick={() => setEditing(point)}>
                       Editar
+                    </button>
+                  )}
+                  {user?.role !== 'STAFF' && (
+                    <button
+                      className="link ml-3 cursor-pointer"
+                      onClick={() =>
+                        void setStatus(point, point.status === 'DRAFT' ? 'PUBLISHED' : 'DRAFT')
+                      }
+                    >
+                      {point.status === 'DRAFT' && 'Publicar'}
+                      {point.status === 'PUBLISHED' && 'Despublicar'}
+                      {point.status === 'ARCHIVED' && 'Recuperar'}
                     </button>
                   )}
                 </td>

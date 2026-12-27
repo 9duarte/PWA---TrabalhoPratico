@@ -24,6 +24,12 @@ export const pointPaths = {
     post: operation('Criar um ponto (rascunho)', { requestBody: jsonBody(fields) }, '201'),
   },
   '/points/rooms': { get: operation('Salas disponíveis para os pontos') },
+  '/points/{id}/status': {
+    patch: operation('Publicar, despublicar ou recuperar (Admin e Gestor)', {
+      parameters: [id],
+      requestBody: jsonBody(['status']),
+    }),
+  },
   '/points/{id}': {
     get: operation('Obter um ponto', { parameters: [id] }),
     put: operation('Editar um ponto (o Utilizador só rascunhos)', {

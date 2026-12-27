@@ -31,3 +31,31 @@ export async function assertRoomAvailable(roomId: number) {
   const room = await prisma.room.findUnique({ where: { id: roomId } });
   if (!room || room.status === 'ARCHIVED') throw new HttpError(400, 'Sala inexistente');
 }
+
+/**
+ * Publica ou passa a rascunho (também recupera um arquivado).
+ * Um percurso que fique sem nenhum ponto publicado passa também a rascunho.
+ */
+export function setPointStatus(id: number, status: 'DRAFT' | 'PUBLISHED') {
+  return prisma.$transaction(
+    async (tx) => {
+      const { count } = await tx.point.updateMany({ where: { id }, data: { status } });
+      if (!count) throw new HttpError(404, 'Ponto não encontrado');
+      if (status === 'PUBLISHED') return { hiddenTrails: [] };
+
+      const emptied = await tx.trail.findMany({
+        where: {
+          status: 'PUBLISHED',
+          points: { some: { pointId: id }, none: { point: { status: 'PUBLISHED' } } },
+        },
+        select: { id: true, name: true },
+      });
+      await tx.trail.updateMany({
+        where: { id: { in: emptied.map((trail) => trail.id) } },
+        data: { status: 'DRAFT' },
+      });
+      return { hiddenTrails: emptied.map((trail) => trail.name) };
+    },
+    { isolationLevel: 'Serializable' },
+  );
+}
