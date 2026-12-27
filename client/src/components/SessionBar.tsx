@@ -18,7 +18,9 @@ export function SessionBar() {
             </Link>
           </>
         )}
-        <span className="text-sm font-medium">{user?.name}</span>
+        <Link to="/admin/perfil" className="link text-sm font-medium">
+          {user?.name}
+        </Link>
         <button onClick={() => void logout()} className="btn btn-secondary text-sm">
           Sair
         </button>

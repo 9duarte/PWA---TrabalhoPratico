@@ -1,4 +1,5 @@
 import { jsonBody } from './helpers.js';
+import { profilePaths } from './profile.js';
 import { userPaths } from './users.js';
 
 export const openapi = {
@@ -10,6 +11,7 @@ export const openapi = {
   },
   paths: {
     ...userPaths,
+    ...profilePaths,
     '/auth/login': {
       post: {
         summary: 'Iniciar sessão com nome de utilizador ou email',

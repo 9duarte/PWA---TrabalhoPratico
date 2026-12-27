@@ -17,6 +17,8 @@ export interface Auth {
   loading: boolean;
   login: (identifier: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
+  /** Atualiza os dados mostrados depois de editar o perfil. */
+  setUser: (user: User) => void;
 }
 
 export const AuthContext = createContext<Auth | null>(null);
@@ -47,5 +49,5 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   };
 
-  return <AuthContext value={{ user, loading, login, logout }}>{children}</AuthContext>;
+  return <AuthContext value={{ user, loading, login, logout, setUser }}>{children}</AuthContext>;
 }
