@@ -1,6 +1,6 @@
 import type { RouteObject } from 'react-router';
+import { BackofficeLayout } from './components/BackofficeLayout';
 import { RequireAuth } from './components/RequireAuth';
-import { SessionBar } from './components/SessionBar';
 import type { Role } from './contexts/AuthContext';
 import LoginPage from './pages/backoffice/LoginPage';
 import LoginQrPage from './pages/backoffice/LoginQrPage';
@@ -34,7 +34,7 @@ export const backofficeRoutes: RouteObject[] = [
     element: <RequireAuth />,
     children: [
       {
-        element: <SessionBar />,
+        element: <BackofficeLayout />,
         children: [
           { path: '/admin/salas', element: <RoomsPage /> },
           { path: '/admin/pontos', element: <PointsPage /> },
