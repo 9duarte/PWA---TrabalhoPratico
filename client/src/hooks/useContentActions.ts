@@ -29,6 +29,10 @@ export function useContentActions(path: string, onChanged: () => void) {
   }
 
   return {
+    showNotice: (text: string) => {
+      clear();
+      setNotice(text);
+    },
     notice,
     error,
     question,

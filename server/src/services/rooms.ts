@@ -4,7 +4,7 @@ import { prisma } from '../models/prisma.js';
 import { HttpError } from './errors.js';
 
 /** Um ponto só aparece aos visitantes se ele e a sua sala estiverem publicados. */
-const visiblePoint = {
+export const visiblePoint = {
   status: 'PUBLISHED',
   room: { status: 'PUBLISHED' },
 } satisfies Prisma.PointWhereInput;
