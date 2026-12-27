@@ -9,8 +9,12 @@ const db = vi.hoisted(() => ({
   count: vi.fn(),
   updateMany: vi.fn(),
   deleteMany: vi.fn(),
+  findUniqueOrThrow: vi.fn(),
+  create: vi.fn(),
 }));
-vi.mock('../src/models/prisma.js', () => ({ prisma: { user: db } }));
+vi.mock('../src/models/prisma.js', () => ({
+  prisma: { user: db, $transaction: (run: (tx: object) => unknown) => run({ user: db }) },
+}));
 
 const { app } = await import('../src/app.js');
 const { startSession } = await import('../src/services/session.js');
@@ -29,7 +33,7 @@ beforeEach(async () => {
   cookie = (await request(signer).get('/')).headers['set-cookie']![0]!;
 });
 
-const call = (method: 'get' | 'post' | 'delete', url: string, body?: object) =>
+const call = (method: 'get' | 'post' | 'patch' | 'delete', url: string, body?: object) =>
   request(app)[method](`/api/users${url}`).set('Cookie', cookie).send(body);
 
 describe('pedidos de acesso', () => {
@@ -61,5 +65,42 @@ describe('pedidos de acesso', () => {
     db.deleteMany.mockResolvedValue({ count: 0 });
     expect((await call('delete', '/5')).status).toBe(404);
     expect(db.deleteMany).toHaveBeenCalledWith({ where: { id: 5, status: 'PENDING' } });
+  });
+});
+
+describe('gestão de funcionários', () => {
+  beforeEach(() => {
+    db.updateMany.mockResolvedValue({ count: 1 });
+    db.count.mockResolvedValue(1);
+    db.findUniqueOrThrow.mockResolvedValue({ id: 5 });
+  });
+
+  it('não deixa desativar a própria conta nem mudar o próprio perfil', async () => {
+    expect((await call('patch', '/1/status', { status: 'INACTIVE' })).status).toBe(409);
+    const self = { name: 'Ana', email: 'ana@museu.local', role: 'STAFF' };
+    expect((await call('patch', '/1', self)).status).toBe(409);
+    expect(db.updateMany).not.toHaveBeenCalled();
+  });
+
+  it('não deixa o museu sem Administrador ativo', async () => {
+    db.count.mockResolvedValue(0);
+    expect((await call('patch', '/5/status', { status: 'INACTIVE' })).status).toBe(409);
+  });
+
+  it('desativar termina as sessões', async () => {
+    expect((await call('patch', '/5/status', { status: 'INACTIVE' })).status).toBe(200);
+    expect(db.updateMany.mock.calls[0]![0].data).toEqual({
+      status: 'INACTIVE',
+      tokenVersion: { increment: 1 },
+    });
+  });
+
+  it('criar guarda o hash e não a password', async () => {
+    db.create.mockResolvedValue({ id: 6 });
+    const form = { name: 'Rui', username: 'rui', email: 'rui@museu.local', role: 'MANAGER' };
+    expect((await call('post', '', { ...form, password: 'segredo123' })).status).toBe(201);
+    const { data } = db.create.mock.calls[0]![0];
+    expect(data).not.toHaveProperty('password');
+    expect(data.status).toBe('ACTIVE');
   });
 });

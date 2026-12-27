@@ -32,9 +32,26 @@ export const userPaths = {
       },
       '200',
     ),
+    post: adminOnly(
+      'Criar um funcionário ativo',
+      { requestBody: jsonBody(['name', 'username', 'email', 'password', 'role']) },
+      '201',
+    ),
   },
   '/users/{id}': {
+    patch: adminOnly(
+      'Editar um funcionário',
+      { parameters: [id], requestBody: jsonBody(['name', 'email', 'role']) },
+      '200',
+    ),
     delete: adminOnly('Rejeitar um pedido de acesso', { parameters: [id] }),
+  },
+  '/users/{id}/status': {
+    patch: adminOnly(
+      'Desativar ou reativar uma conta',
+      { parameters: [id], requestBody: jsonBody(['status']) },
+      '200',
+    ),
   },
   '/users/{id}/approve': {
     post: adminOnly('Aprovar um pedido de acesso', {
