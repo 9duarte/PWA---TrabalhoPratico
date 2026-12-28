@@ -1,0 +1,21 @@
+export const visitorOperation = (summary: string, extra: object = {}, success = '200') => ({
+  summary,
+  tags: ['Guia'],
+  responses: { [success]: { description: 'Sucesso' }, '401': { description: 'Sem visita' } },
+  ...extra,
+});
+
+export const codeParam = { name: 'code', in: 'path', required: true, schema: { type: 'string' } };
+
+export const guidePaths = {
+  '/guide/points': { get: visitorOperation('Pontos publicados') },
+  '/guide/points/{code}': {
+    get: visitorOperation('Ponto pelo código do QR (410 se arquivado)', {
+      parameters: [codeParam],
+    }),
+  },
+  '/visit': {
+    get: visitorOperation('Estado da visita'),
+    post: visitorOperation('Iniciar a visita (24 horas)', {}, '201'),
+  },
+};
