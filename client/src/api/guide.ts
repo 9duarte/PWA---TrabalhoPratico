@@ -23,6 +23,7 @@ export interface GuidePoint {
   image: { id: number; name: string; credit: string | null } | null;
   attachments: { id: number; kind: 'IMAGE' | 'PDF'; name: string; credit: string | null }[];
   videos: { id: number; url: string; title: string | null }[];
+  challenges: { id: number; title: string }[];
 }
 
 export interface TrailProgress {

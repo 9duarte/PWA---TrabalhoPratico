@@ -3,6 +3,7 @@ import type { Request, Response } from 'express';
 import { z } from 'zod';
 import type { Prisma } from '../generated/prisma/client.js';
 import { prisma } from '../models/prisma.js';
+import { visibleChallenge } from '../services/answers.js';
 import { HttpError } from '../services/errors.js';
 import { visiblePoint } from '../services/rooms.js';
 import { findVisitor } from '../services/visitor.js';
@@ -43,6 +44,42 @@ export async function listGuidePoints(req: Request, res: Response) {
   res.json({ items, total, page, pageSize });
 }
 
+/** A pergunta e as opções. A resposta certa só segue depois de o visitante responder. */
+export async function getGuideChallenge(req: Request, res: Response) {
+  const challengeId = z.coerce.number().int().positive().parse(req.params.id);
+  const visitor = await findVisitor(req);
+  const challenge = await prisma.challenge.findFirst({
+    where: visibleChallenge(challengeId),
+    select: {
+      id: true,
+      title: true,
+      question: true,
+      explanation: true,
+      score: true,
+      point: { select: { code: true, title: true } },
+      options: { orderBy: { position: 'asc' }, select: { id: true, text: true, isCorrect: true } },
+    },
+  });
+  if (!challenge) throw new HttpError(404, 'Desafio não encontrado');
+  const answer =
+    visitor &&
+    (await prisma.answer.findUnique({
+      where: { sessionId_challengeId: { sessionId: visitor.id, challengeId } },
+    }));
+
+  const { options, explanation, ...data } = challenge;
+  res.json({
+    challenge: { ...data, options: options.map(({ id, text }) => ({ id, text })) },
+    result: answer && {
+      optionId: answer.optionId,
+      correct: answer.correct,
+      pointsAwarded: answer.pointsAwarded,
+      correctOptionId: options.find((option) => option.isCorrect)?.id,
+      explanation,
+    },
+  });
+}
+
 /** Percursos que se podem escolher. */
 export async function listGuideTrails(_req: Request, res: Response) {
   const trails = await prisma.trail.findMany({
@@ -68,6 +105,11 @@ export async function getGuidePoint(req: Request, res: Response) {
       layout: true,
       sections: true,
       room: { select: { id: true, name: true, status: true } },
+      challenges: {
+        where: { status: 'PUBLISHED' },
+        orderBy: { id: 'asc' },
+        select: { id: true, title: true },
+      },
       ...pointMedia,
     },
   });

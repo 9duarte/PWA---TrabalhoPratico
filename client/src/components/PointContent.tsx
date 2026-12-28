@@ -1,5 +1,6 @@
 /** Conteúdo de um ponto, pela ordem e visibilidade das secções e no modelo escolhido. */
 import type { ReactNode } from 'react';
+import { Link } from 'react-router';
 import type { GuidePoint } from '../api/guide';
 import { fileUrl } from '../api/museum';
 
@@ -8,6 +9,20 @@ export function PointContent({ point }: { point: GuidePoint }) {
   const pdfs = point.attachments.filter((file) => file.kind === 'PDF');
 
   const sections: Record<string, ReactNode> = {
+    challenges: point.challenges.length > 0 && (
+      <section>
+        <h2 className="mb-2 font-semibold">Desafios</h2>
+        <ul>
+          {point.challenges.map((challenge) => (
+            <li key={challenge.id}>
+              <Link to={`/desafios/${challenge.id}`} className="link">
+                {challenge.title}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ),
     image: point.image && (
       <figure>
         <img src={fileUrl(point.image.id)} alt={point.title} className="w-full rounded-xl" />
