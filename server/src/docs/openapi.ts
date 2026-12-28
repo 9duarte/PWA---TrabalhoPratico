@@ -1,4 +1,8 @@
 import { jsonBody } from './helpers.js';
+import { challengePaths } from './challenges.js';
+import { chatPaths } from './chat.js';
+import { guidePaths } from './guide.js';
+import { pointPaths } from './points.js';
 import { profilePaths } from './profile.js';
 import { userPaths } from './users.js';
 import { museumPaths } from './museum.js';
@@ -14,6 +18,10 @@ export const openapi = {
   },
   paths: {
     ...userPaths,
+    ...pointPaths,
+    ...guidePaths,
+    ...chatPaths,
+    ...challengePaths,
     ...profilePaths,
     ...museumPaths,
     ...roomPaths,
@@ -52,6 +60,26 @@ export const openapi = {
           '201': { description: 'Pedido registado' },
           '400': { description: 'Dados inválidos' },
           '409': { description: 'Utilizador ou email já usados' },
+        },
+      },
+    },
+    '/auth/qr-code': {
+      post: {
+        summary: 'Gerar um código de login por QR (uso único, 60 s)',
+        security: [{ session: [] }],
+        responses: {
+          '201': { description: 'Código criado' },
+          '401': { description: 'Sem sessão' },
+        },
+      },
+    },
+    '/auth/qr': {
+      post: {
+        summary: 'Entrar com o código lido',
+        requestBody: jsonBody(['code']),
+        responses: {
+          '200': { description: 'Sessão criada' },
+          '401': { description: 'Código inválido, já usado ou expirado' },
         },
       },
     },

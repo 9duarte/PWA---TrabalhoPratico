@@ -8,7 +8,8 @@ const db = vi.hoisted(() => ({
   findUniqueOrThrow: vi.fn(),
   update: vi.fn(),
 }));
-vi.mock('../src/models/prisma.js', () => ({ prisma: { user: db } }));
+const qr = vi.hoisted(() => ({ deleteMany: vi.fn() }));
+vi.mock('../src/models/prisma.js', () => ({ prisma: { user: db, qrLogin: qr } }));
 
 const { app } = await import('../src/app.js');
 const { hashPassword } = await import('../src/services/password.js');

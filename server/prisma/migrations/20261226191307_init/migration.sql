@@ -1,3 +1,6 @@
+-- O WAMP usa MyISAM por omissão, que ignora chaves estrangeiras e transações
+SET default_storage_engine=InnoDB;
+
 -- CreateTable
 CREATE TABLE `User` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,

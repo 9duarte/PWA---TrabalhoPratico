@@ -25,43 +25,43 @@ Cada um faz o backend, o frontend, os testes e o Swagger das suas áreas. Marcar
 
 ### Dias 3-4: pontos de interesse
 
-- [ ] CRUD de pontos com código fixo, categoria e estado
-- [ ] Publicar/despublicar; Utilizador só mexe em rascunhos
-- [ ] Imagem, galeria, PDFs e links de vídeo (`formidable`, máx. 4 MB)
-- [ ] Listagem com paginação, pesquisa, filtros (sala, categoria, estado) e ordenação
-- [ ] QR do ponto: gerar, descarregar, copiar ligação
-- [ ] Regras de eliminação de pontos
+- [x] CRUD de pontos com código fixo, categoria e estado
+- [x] Publicar/despublicar; Utilizador só mexe em rascunhos
+- [x] Imagem, galeria, PDFs e links de vídeo (`formidable`, máx. 4 MB)
+- [x] Listagem com paginação, pesquisa, filtros (sala, categoria, estado) e ordenação
+- [x] QR do ponto: gerar, descarregar, copiar ligação
+- [x] Regras de eliminação de pontos
 
 ### Dias 5-6: visita
 
-- [ ] Sessão de visitante ("Iniciar visita", 24 h)
-- [ ] Lista de pontos e página pública `/p/:code`
-- [ ] Leitor QR e introdução manual do código
-- [ ] "Marcar como visitado" (sem duplicar) e progresso
+- [x] Sessão de visitante ("Iniciar visita", 24 h)
+- [x] Lista de pontos e página pública `/p/:code`
+- [x] Leitor QR e introdução manual do código
+- [x] "Marcar como visitado" (sem duplicar) e progresso
 
 ### Dia 7: gamificação
 
-- [ ] CRUD de desafios (2 a 4 opções, uma certa, explicação opcional)
-- [ ] Responder: validação na API, só a primeira resposta conta
-- [ ] Pontuação e distinção ao concluir o percurso
-- [ ] Bloquear/arquivar desafios já respondidos
+- [x] CRUD de desafios (2 a 4 opções, uma certa, explicação opcional)
+- [x] Responder: validação na API, só a primeira resposta conta
+- [x] Pontuação e distinção ao concluir o percurso
+- [x] Bloquear/arquivar desafios já respondidos
 
 ### Dias 8-9: tempo real
 
-- [ ] Socket.IO (servidor e cliente)
-- [ ] Chat do visitante e respostas da equipa, com histórico
-- [ ] Componente de toast e aviso de mensagem nova
+- [x] Socket.IO (servidor e cliente)
+- [x] Chat do visitante e respostas da equipa, com histórico
+- [x] Componente de toast e aviso de mensagem nova
 
 ### Dia 10
 
-- [ ] Login por QR (uso único, 60 s; gerado pela sessão autenticada)
-- [ ] "A minha visita": resumo, pontos, desafios, pontuação
+- [x] Login por QR (uso único, 60 s; gerado pela sessão autenticada)
+- [x] "A minha visita": resumo, pontos, desafios, pontuação
 
 ### Testes obrigatórios
 
 - [x] Autenticação e permissões
-- [ ] Visitantes não veem rascunhos
-- [ ] Pontuação sem duplicação
+- [x] Visitantes não veem rascunhos
+- [x] Pontuação sem duplicação
 
 ## Diogo: espaço, gestão e loja
 

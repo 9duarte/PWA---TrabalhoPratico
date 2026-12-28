@@ -24,27 +24,33 @@ async function parseForm(req: Request) {
     return await formidable({ maxFiles: 1, maxFileSize: MAX_FILE_SIZE }).parse(req);
   } catch (err) {
     if ((err as { httpCode?: number }).httpCode === 413) {
-      throw new HttpError(413, 'A imagem não pode ter mais de 4 MB');
+      throw new HttpError(413, 'O ficheiro não pode ter mais de 4 MB');
     }
     throw new HttpError(400, 'Não foi possível ler o ficheiro enviado');
   }
 }
 
-/** Lê o campo "image" (e "credit") de um formulário multipart, pronto para gravar em File. */
-export async function readImage(req: Request) {
+/** Lê um campo de ficheiro (e "credit") de um formulário multipart, pronto para gravar em File. */
+async function readUpload(
+  req: Request,
+  field: string,
+  kind: 'IMAGE' | 'PDF',
+  detect: (data: Uint8Array) => string | null,
+  invalid: string,
+) {
   const [fields, files] = await parseForm(req);
   const uploads = Object.values(files).flatMap((list) => list ?? []);
   try {
-    const upload = files.image?.[0];
-    if (!upload) throw new HttpError(400, 'Falta a imagem');
+    const upload = files[field]?.[0];
+    if (!upload) throw new HttpError(400, 'Falta o ficheiro');
 
     const data = new Uint8Array(await readFile(upload.filepath));
-    const mimeType = detectImageType(data);
-    if (!mimeType) throw new HttpError(400, 'A imagem tem de ser JPEG, PNG ou WebP');
+    const mimeType = detect(data);
+    if (!mimeType) throw new HttpError(400, invalid);
 
     return {
-      kind: 'IMAGE' as const,
-      name: (upload.originalFilename ?? 'imagem').slice(0, 190),
+      kind,
+      name: (upload.originalFilename ?? field).slice(0, 190),
       mimeType,
       size: data.length,
       data,
@@ -55,3 +61,16 @@ export async function readImage(req: Request) {
     await Promise.all(uploads.map((file) => rm(file.filepath, { force: true })));
   }
 }
+
+export const readImage = (req: Request) =>
+  readUpload(req, 'image', 'IMAGE', detectImageType, 'A imagem tem de ser JPEG, PNG ou WebP');
+
+export const readPdf = (req: Request) =>
+  readUpload(
+    req,
+    'document',
+    'PDF',
+    (data) =>
+      Buffer.from(data.subarray(0, 5)).toString('latin1') === '%PDF-' ? 'application/pdf' : null,
+    'O documento tem de ser um PDF',
+  );

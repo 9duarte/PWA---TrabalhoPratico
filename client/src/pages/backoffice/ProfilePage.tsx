@@ -2,6 +2,7 @@ import { api } from '../../api/http';
 import { roleNames } from '../../api/users';
 import { Alert } from '../../components/Alert';
 import { Field } from '../../components/Field';
+import { QrLoginCode } from '../../components/QrLoginCode';
 import type { User } from '../../contexts/AuthContext';
 import { useAuth } from '../../hooks/useAuth';
 import { useSubmit } from '../../hooks/useSubmit';
@@ -67,6 +68,8 @@ export default function ProfilePage() {
           Mudar password
         </button>
       </form>
+
+      <QrLoginCode />
     </main>
   );
 }

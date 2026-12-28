@@ -8,7 +8,12 @@ function visit(path: string, role?: Role) {
   const body = role ? { user: { id: 1, name: 'Ana', role } } : { error: 'Sem sessão' };
   vi.stubGlobal(
     'fetch',
-    vi.fn(async () => new Response(JSON.stringify(body), { status: role ? 200 : 401 })),
+    vi.fn(async (url: string) => {
+      // As listagens das páginas respondem vazias
+      const data =
+        url === '/api/auth/me' ? body : { items: [], rooms: [], total: 0, page: 1, pageSize: 10 };
+      return new Response(JSON.stringify(data), { status: role ? 200 : 401 });
+    }),
   );
   render(
     <MemoryRouter initialEntries={[path]}>

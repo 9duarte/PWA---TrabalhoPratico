@@ -7,7 +7,14 @@ import type { Role } from '../src/contexts/AuthContext';
 function visit(path: string, role: Role = 'ADMIN') {
   vi.stubGlobal(
     'fetch',
-    vi.fn(async () => new Response(JSON.stringify({ user: { id: 1, name: 'Ana', role } }))),
+    vi.fn(async (url: string) => {
+      // Só a sessão devolve o utilizador; as listagens respondem vazias
+      const body =
+        url === '/api/auth/me'
+          ? { user: { id: 1, name: 'Ana', role } }
+          : { items: [], total: 0, page: 1, pageSize: 10 };
+      return new Response(JSON.stringify(body));
+    }),
   );
   render(
     <MemoryRouter initialEntries={[path]}>

@@ -6,6 +6,7 @@ import { HttpError } from '../services/errors.js';
 import { hashPassword, verifyPassword } from '../services/password.js';
 import { startSession } from '../services/session.js';
 import { userFields } from '../services/userFields.js';
+import { disconnectUser } from '../sockets/index.js';
 
 const currentUser = (res: Response) => res.locals.user as SessionUser;
 
@@ -35,6 +36,9 @@ export async function changePassword(req: Request, res: Response) {
     where: { id },
     data: { passwordHash: await hashPassword(password), tokenVersion: { increment: 1 } },
   });
+  // Um código QR por usar deixa de valer
+  await prisma.qrLogin.deleteMany({ where: { userId: id } });
+  disconnectUser(id);
   startSession(res, updated);
   res.status(204).end();
 }

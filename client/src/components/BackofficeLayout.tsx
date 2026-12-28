@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { NavLink, Outlet } from 'react-router';
 import type { Role } from '../contexts/AuthContext';
 import { useAuth } from '../hooks/useAuth';
+import { Realtime } from './Realtime';
 import { ThemeToggle } from './ThemeToggle';
 
 interface MenuItem {
@@ -56,6 +57,7 @@ export function BackofficeLayout() {
           Sair
         </button>
       </header>
+      <Realtime as="staff" />
 
       <div className="flex flex-1 flex-col md:flex-row">
         <nav

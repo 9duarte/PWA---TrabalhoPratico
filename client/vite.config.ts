@@ -4,6 +4,6 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  server: { proxy: { '/api': 'http://localhost:3000' } },
-  test: { environment: 'jsdom' },
+  server: { proxy: { '/api': { target: 'http://localhost:3000', ws: true } } },
+  test: { environment: 'jsdom', setupFiles: ['tests/setup.ts'] },
 });
