@@ -24,3 +24,27 @@ export interface GuidePoint {
   attachments: { id: number; kind: 'IMAGE' | 'PDF'; name: string; credit: string | null }[];
   videos: { id: number; url: string; title: string | null }[];
 }
+
+export interface TrailProgress {
+  id: number;
+  name: string;
+  done: number;
+  total: number;
+  points: {
+    id: number;
+    code: string;
+    title: string;
+    visited: boolean;
+    challenges: { id: number; title: string; answered: boolean }[];
+  }[];
+}
+
+export interface Visit {
+  expiresAt: string;
+  activeTrailId: number | null;
+  score: number;
+  visits: { createdAt: string; point: { code: string; title: string } }[];
+  answers: { correct: boolean; pointsAwarded: number; challenge: { id: number; title: string } }[];
+  completions: { completedAt: string; trail: { id: number; name: string } }[];
+  trail: TrailProgress | null;
+}

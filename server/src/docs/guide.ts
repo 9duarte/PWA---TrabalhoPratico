@@ -14,6 +14,13 @@ export const guidePaths = {
       parameters: [codeParam],
     }),
   },
+  '/guide/trails': { get: visitorOperation('Percursos publicados') },
+  '/visit/points/{code}': {
+    post: visitorOperation('Marcar um ponto como visitado (sem repetir)', {
+      parameters: [codeParam],
+    }),
+  },
+  '/visit/trail': { put: visitorOperation('Escolher o percurso (trailId, ou null)') },
   '/visit': {
     get: visitorOperation('Estado da visita'),
     post: visitorOperation('Iniciar a visita (24 horas)', {}, '201'),

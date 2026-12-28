@@ -43,6 +43,16 @@ export async function listGuidePoints(req: Request, res: Response) {
   res.json({ items, total, page, pageSize });
 }
 
+/** Percursos que se podem escolher. */
+export async function listGuideTrails(_req: Request, res: Response) {
+  const trails = await prisma.trail.findMany({
+    where: { status: 'PUBLISHED' },
+    select: { id: true, name: true, durationMinutes: true },
+    orderBy: { name: 'asc' },
+  });
+  res.json({ trails });
+}
+
 export async function getGuidePoint(req: Request, res: Response) {
   // Aceita o código escrito à mão em minúsculas
   const code = z.string().trim().toUpperCase().max(20).parse(req.params.code);

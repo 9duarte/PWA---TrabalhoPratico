@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const db = vi.hoisted(() => ({
   point: { findUnique: vi.fn(), findMany: vi.fn(), count: vi.fn() },
-  visitorSession: { findUnique: vi.fn(), create: vi.fn() },
+  visitorSession: { findUnique: vi.fn(), findUniqueOrThrow: vi.fn(), create: vi.fn() },
   visit: { findUnique: vi.fn() },
 }));
 vi.mock('../src/models/prisma.js', () => ({ prisma: db }));
@@ -16,6 +16,7 @@ const open = () => request(app).get('/api/guide/points/abc234');
 beforeEach(() => {
   vi.resetAllMocks();
   db.point.findUnique.mockResolvedValue(point);
+  db.visitorSession.findUniqueOrThrow.mockResolvedValue({ activeTrailId: null, answers: [] });
 });
 
 describe('os visitantes não veem rascunhos', () => {
@@ -49,7 +50,7 @@ describe('sessão de visitante', () => {
     db.visitorSession.create.mockResolvedValue(session);
     db.visitorSession.findUnique.mockResolvedValue(session);
     const first = await request(app).post('/api/visit');
-    expect(first.status).toBe(201);
+    expect(first.status).toBe(200);
     const cookie = first.headers['set-cookie']![0]!;
     expect((await request(app).post('/api/visit').set('Cookie', cookie)).status).toBe(200);
     expect(db.visitorSession.create).toHaveBeenCalledTimes(1);
@@ -59,6 +60,6 @@ describe('sessão de visitante', () => {
     db.visitorSession.create.mockResolvedValue(session);
     const cookie = (await request(app).post('/api/visit')).headers['set-cookie']![0]!;
     db.visitorSession.findUnique.mockResolvedValue({ ...session, expiresAt: new Date(0) });
-    expect((await request(app).get('/api/visit').set('Cookie', cookie)).body.session).toBeNull();
+    expect((await request(app).get('/api/visit').set('Cookie', cookie)).body.visit).toBeNull();
   });
 });
