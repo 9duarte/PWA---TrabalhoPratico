@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { prisma } from '../models/prisma.js';
+import { answerChallenge } from '../services/answers.js';
 import { HttpError } from '../services/errors.js';
 import { awardCompletion, trailProgress } from '../services/progress.js';
 import { visiblePoint } from '../services/rooms.js';
@@ -85,4 +86,12 @@ export async function chooseTrail(req: Request, res: Response) {
   // Pode já estar tudo feito antes de o percurso ser escolhido
   const completed = await awardCompletion(session.id);
   res.json({ completed, visit: await summary(session.id) });
+}
+
+export async function answer(req: Request, res: Response) {
+  const challengeId = z.coerce.number().int().positive().parse(req.params.id);
+  const { optionId } = z.object({ optionId: z.number().int().positive() }).parse(req.body);
+  const session = await currentOrNew(req, res);
+  await answerChallenge(session.id, challengeId, optionId);
+  res.status(201).json({ completed: await awardCompletion(session.id) });
 }

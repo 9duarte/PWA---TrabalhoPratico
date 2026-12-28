@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import {
+  getGuideChallenge,
   getGuidePoint,
   listGuidePoints,
   listGuideTrails,
@@ -10,3 +11,4 @@ export const guideRouter = Router();
 guideRouter.get('/points', listGuidePoints);
 guideRouter.get('/points/:code', getGuidePoint);
 guideRouter.get('/trails', listGuideTrails);
+guideRouter.get('/challenges/:id', getGuideChallenge);
