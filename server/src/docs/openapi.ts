@@ -63,6 +63,26 @@ export const openapi = {
         },
       },
     },
+    '/auth/qr-code': {
+      post: {
+        summary: 'Gerar um código de login por QR (uso único, 60 s)',
+        security: [{ session: [] }],
+        responses: {
+          '201': { description: 'Código criado' },
+          '401': { description: 'Sem sessão' },
+        },
+      },
+    },
+    '/auth/qr': {
+      post: {
+        summary: 'Entrar com o código lido',
+        requestBody: jsonBody(['code']),
+        responses: {
+          '200': { description: 'Sessão criada' },
+          '401': { description: 'Código inválido, já usado ou expirado' },
+        },
+      },
+    },
     '/auth/logout': {
       post: {
         summary: 'Terminar sessão',

@@ -36,6 +36,8 @@ export async function changePassword(req: Request, res: Response) {
     where: { id },
     data: { passwordHash: await hashPassword(password), tokenVersion: { increment: 1 } },
   });
+  // Um código QR por usar deixa de valer
+  await prisma.qrLogin.deleteMany({ where: { userId: id } });
   disconnectUser(id);
   startSession(res, updated);
   res.status(204).end();

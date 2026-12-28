@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { SessionUser } from '../middleware/auth.js';
 import { prisma } from '../models/prisma.js';
 import { hashPassword, verifyPassword } from '../services/password.js';
+import { createQrCode, QR_SECONDS, useQrCode } from '../services/qrLogin.js';
 import { endSession, startSession } from '../services/session.js';
 import { userFields } from '../services/userFields.js';
 
@@ -61,4 +62,18 @@ export function logout(_req: Request, res: Response) {
 
 export function me(_req: Request, res: Response) {
   res.json({ user: res.locals.user as SessionUser });
+}
+
+/** Gera o código que outro dispositivo vai ler. */
+export async function newQrCode(_req: Request, res: Response) {
+  const code = await createQrCode((res.locals.user as SessionUser).id);
+  res.status(201).json({ code, seconds: QR_SECONDS });
+}
+
+export async function loginWithQr(req: Request, res: Response) {
+  const { code } = z.object({ code: z.string().min(1).max(100) }).parse(req.body);
+  const user = await useQrCode(code);
+  startSession(res, user);
+  const { id, name, username, email, role } = user;
+  res.json({ user: { id, name, username, email, role } satisfies SessionUser });
 }
