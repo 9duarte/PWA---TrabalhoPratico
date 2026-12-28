@@ -1,4 +1,5 @@
 import { jsonBody } from './helpers.js';
+import { challengePaths } from './challenges.js';
 import { guidePaths } from './guide.js';
 import { pointPaths } from './points.js';
 import { profilePaths } from './profile.js';
@@ -18,6 +19,7 @@ export const openapi = {
     ...userPaths,
     ...pointPaths,
     ...guidePaths,
+    ...challengePaths,
     ...profilePaths,
     ...museumPaths,
     ...roomPaths,

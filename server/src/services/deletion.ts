@@ -46,3 +46,25 @@ export function deletePoint(id: number): Promise<'deleted' | 'archived'> {
     { isolationLevel: 'Serializable' },
   );
 }
+
+/** Um desafio já respondido fica arquivado; os pontos ganhos mantêm-se. */
+export function deleteChallenge(id: number): Promise<'deleted' | 'archived'> {
+  return prisma.$transaction(
+    async (tx) => {
+      const challenge = await tx.challenge.findUnique({
+        where: { id },
+        select: { _count: { select: { answers: true } } },
+      });
+      if (!challenge) throw new HttpError(404, 'Desafio não encontrado');
+
+      if (challenge._count.answers) {
+        await tx.challenge.update({ where: { id }, data: { status: 'ARCHIVED' } });
+        return 'archived';
+      }
+      // As opções saem em cascata
+      await tx.challenge.delete({ where: { id } });
+      return 'deleted';
+    },
+    { isolationLevel: 'Serializable' },
+  );
+}
