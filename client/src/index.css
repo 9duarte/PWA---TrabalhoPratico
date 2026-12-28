@@ -4,6 +4,12 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
   body {
     @apply bg-stone-100 text-stone-900 antialiased dark:bg-stone-950 dark:text-stone-100;
   }
@@ -28,6 +34,13 @@
   }
   .btn-secondary {
     @apply border border-stone-300 hover:bg-stone-200 dark:border-stone-700 dark:hover:bg-stone-800;
+  }
+  .btn-danger {
+    @apply bg-red-700 text-white hover:bg-red-800;
+  }
+  /* O NavLink põe aria-current="page" na página atual */
+  .nav-link {
+    @apply block rounded-lg px-3 py-2 text-sm hover:bg-stone-200 aria-[current=page]:bg-amber-800 aria-[current=page]:font-medium aria-[current=page]:text-white dark:hover:bg-stone-800;
   }
   .link {
     @apply text-amber-800 underline-offset-4 hover:underline dark:text-amber-500;
