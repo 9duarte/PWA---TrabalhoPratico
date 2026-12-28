@@ -6,6 +6,7 @@ import { prisma } from '../models/prisma.js';
 import { HttpError } from '../services/errors.js';
 import { hashPassword } from '../services/password.js';
 import { updateStaff } from '../services/staff.js';
+import { disconnectUser } from '../sockets/index.js';
 import { publicUser, userFields } from '../services/userFields.js';
 
 export const idParam = z.coerce.number().int().positive();
@@ -107,5 +108,7 @@ export async function setUserStatus(req: Request, res: Response) {
   }
   // Ao desativar muda a versão, para as sessões antigas não voltarem com a reativação
   const data = status === 'INACTIVE' ? { status, tokenVersion: { increment: 1 } } : { status };
-  res.json({ user: await updateStaff(id, data) });
+  const user = await updateStaff(id, data);
+  if (status === 'INACTIVE') disconnectUser(id);
+  res.json({ user });
 }

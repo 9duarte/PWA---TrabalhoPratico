@@ -27,6 +27,7 @@ Princípio: **o que tem histórico não se apaga, arquiva-se** (sai do guia, man
 | Desativar-se a si próprio ou o último Admin  | Bloqueado                                                                    |
 | Utilizador quer alterar conteúdo publicado   | Não pode; só edita rascunhos (o mais simples e fiel ao enunciado)            |
 | Sessão de visitante expira (24 h)            | Os dados ficam para as estatísticas; o visitante começa outra                |
+| Responder a uma visita já terminada          | Bloqueado; a conversa fica só para consulta                                  |
 | Avaliação                                    | Uma por sessão, não se edita                                                 |
 
 Cada regra deve ter um teste. As eliminações ficam em `server/src/services/deletion.ts`.

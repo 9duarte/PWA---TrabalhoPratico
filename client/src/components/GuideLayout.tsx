@@ -1,4 +1,5 @@
 import { Link, NavLink, Outlet } from 'react-router';
+import { Realtime } from './Realtime';
 import { ThemeToggle } from './ThemeToggle';
 
 const tabs = [
@@ -19,6 +20,7 @@ export function GuideLayout() {
         </Link>
         <ThemeToggle />
       </header>
+      <Realtime as="visitor" />
       <div className="flex-1">
         <Outlet />
       </div>
