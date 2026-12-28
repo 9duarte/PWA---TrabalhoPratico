@@ -30,6 +30,25 @@ export const pointPaths = {
       requestBody: jsonBody(['status']),
     }),
   },
+  '/points/{id}/media': { get: operation('Imagem, galeria, PDFs e vídeos', { parameters: [id] }) },
+  '/points/{id}/image': {
+    put: operation('Trocar a imagem (multipart: image)', { parameters: [id] }),
+  },
+  '/points/{id}/gallery': {
+    post: operation('Juntar à galeria (multipart: image)', { parameters: [id] }, '201'),
+  },
+  '/points/{id}/documents': {
+    post: operation('Juntar um PDF (multipart: document)', { parameters: [id] }, '201'),
+  },
+  '/points/{id}/files/{fileId}': { delete: operation('Remover um ficheiro', { parameters: [id] }) },
+  '/points/{id}/videos': {
+    post: operation(
+      'Juntar um vídeo',
+      { parameters: [id], requestBody: jsonBody(['url'], ['title']) },
+      '201',
+    ),
+  },
+  '/points/{id}/videos/{videoId}': { delete: operation('Remover um vídeo', { parameters: [id] }) },
   '/points/{id}': {
     get: operation('Obter um ponto', { parameters: [id] }),
     put: operation('Editar um ponto (o Utilizador só rascunhos)', {

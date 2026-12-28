@@ -5,6 +5,7 @@ import type { Page } from '../../api/users';
 import { Alert } from '../../components/Alert';
 import { Pagination } from '../../components/Pagination';
 import { PointForm } from '../../components/PointForm';
+import { PointMedia } from '../../components/PointMedia';
 import { PointQr } from '../../components/PointQr';
 import { Select } from '../../components/Select';
 import { useApi } from '../../hooks/useApi';
@@ -27,6 +28,7 @@ export default function PointsPage() {
 
   const [notice, setNotice] = useState('');
   const [qrPoint, setQrPoint] = useState<Point | null>(null);
+  const [mediaPoint, setMediaPoint] = useState<Point | null>(null);
   const [actionError, setActionError] = useState('');
 
   const query = new URLSearchParams({ page: String(page) });
@@ -104,6 +106,10 @@ export default function PointsPage() {
         />
       )}
 
+      {mediaPoint && (
+        <PointMedia key={mediaPoint.id} point={mediaPoint} onClose={() => setMediaPoint(null)} />
+      )}
+
       {qrPoint && <PointQr key={qrPoint.id} point={qrPoint} onClose={() => setQrPoint(null)} />}
 
       <div className="grid gap-2 sm:grid-cols-5">
@@ -173,6 +179,14 @@ export default function PointsPage() {
                   {point.status !== 'ARCHIVED' && (
                     <button className="link mr-3 cursor-pointer" onClick={() => setQrPoint(point)}>
                       QR
+                    </button>
+                  )}
+                  {canEdit(point) && (
+                    <button
+                      className="link mr-3 cursor-pointer"
+                      onClick={() => setMediaPoint(point)}
+                    >
+                      Ficheiros
                     </button>
                   )}
                   {canEdit(point) && (
