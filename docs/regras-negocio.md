@@ -6,7 +6,8 @@ Princípio: **o que tem histórico não se apaga, arquiva-se** (sai do guia, man
 | Se…                                          | Então…                                                                       |
 | -------------------------------------------- | ---------------------------------------------------------------------------- |
 | Apagar sala com pontos                       | Bloqueado; mover os pontos primeiro                                          |
-| Despublicar sala                             | Os seus pontos deixam de ser visíveis (com aviso)                            |
+| Despublicar sala                             | Os seus pontos deixam de ser visíveis; percurso que fique vazio: rascunho    |
+| Publicar percurso sem pontos visíveis        | Bloqueado; precisa de um ponto publicado numa sala publicada                 |
 | Apagar ponto que está num percurso           | Bloqueado; retirar do percurso primeiro                                      |
 | Apagar ponto com visitas ou respostas        | Arquivado; o QR mostra "peça indisponível"                                   |
 | Apagar ponto sem histórico                   | Apaga também ficheiros e desafios                                            |

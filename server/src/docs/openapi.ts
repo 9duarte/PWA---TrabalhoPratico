@@ -2,6 +2,9 @@ import { jsonBody } from './helpers.js';
 import { pointPaths } from './points.js';
 import { profilePaths } from './profile.js';
 import { userPaths } from './users.js';
+import { museumPaths } from './museum.js';
+import { roomPaths } from './rooms.js';
+import { trailPaths } from './trails.js';
 
 export const openapi = {
   openapi: '3.0.3',
@@ -14,6 +17,9 @@ export const openapi = {
     ...userPaths,
     ...pointPaths,
     ...profilePaths,
+    ...museumPaths,
+    ...roomPaths,
+    ...trailPaths,
     '/auth/login': {
       post: {
         summary: 'Iniciar sessão com nome de utilizador ou email',

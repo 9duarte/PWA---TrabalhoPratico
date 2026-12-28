@@ -1,6 +1,8 @@
 import { Outlet, useRoutes } from 'react-router';
 import { backofficeRoutes } from './backofficeRoutes';
 import { AuthProvider } from './contexts/AuthContext';
+import { GuideLayout } from './components/GuideLayout';
+import { ThemeProvider } from './contexts/ThemeContext';
 import { guideRoutes } from './guideRoutes';
 import NotFoundPage from './pages/NotFoundPage';
 
@@ -14,6 +16,9 @@ const backoffice = {
   children: backofficeRoutes,
 };
 
+const guide = { element: <GuideLayout />, children: guideRoutes };
+
 export default function App() {
-  return useRoutes([...guideRoutes, backoffice, { path: '*', element: <NotFoundPage /> }]);
+  const page = useRoutes([guide, backoffice, { path: '*', element: <NotFoundPage /> }]);
+  return <ThemeProvider>{page}</ThemeProvider>;
 }
