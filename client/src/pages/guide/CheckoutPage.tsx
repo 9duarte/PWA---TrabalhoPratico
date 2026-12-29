@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { api } from '../../api/http';
 import type { Order } from '../../api/orders';
 import { formatPrice } from '../../api/products';
@@ -102,7 +101,9 @@ function Confirmation({ order }: { order: Order }) {
 
 export default function CheckoutPage() {
   const { count, clear } = useCart();
-  const [order, setOrder] = useState<Order | null>(null);
+  const navigate = useNavigate();
+  // Fica no histórico do browser: a confirmação continua lá se a página for recarregada
+  const order = (useLocation().state as { order?: Order } | null)?.order;
 
   return (
     <main className="mx-auto max-w-3xl space-y-4 p-4">
@@ -111,8 +112,9 @@ export default function CheckoutPage() {
       {!order && count > 0 && (
         <CheckoutForm
           onDone={(created) => {
-            setOrder(created);
             clear();
+            // A navegação também faz ligar o tempo real, se a visita tiver começado com esta compra
+            void navigate('/finalizar', { replace: true, state: { order: created } });
           }}
         />
       )}

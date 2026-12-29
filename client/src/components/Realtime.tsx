@@ -8,7 +8,7 @@ import { CHAT, TOAST, type ToastData } from '../api/events';
 /** Ligação em tempo real: passa os avisos do servidor para o PubSub e mostra os toasts. */
 export function Realtime({ as }: { as: 'staff' | 'visitor' }) {
   const socket = useRef<Socket | null>(null);
-  const { pathname } = useLocation();
+  const { key } = useLocation();
 
   useEffect(() => {
     const connection = io({ path: '/api/socket.io', auth: { as }, autoConnect: false });
@@ -31,10 +31,10 @@ export function Realtime({ as }: { as: 'staff' | 'visitor' }) {
     };
   }, [as]);
 
-  // Um visitante só consegue ligar depois de iniciar a visita: volta a tentar ao mudar de página
+  // Um visitante só consegue ligar depois de iniciar a visita: volta a tentar a cada navegação
   useEffect(() => {
     if (!socket.current?.active) socket.current?.connect();
-  }, [pathname, as]);
+  }, [key, as]);
 
   return null;
 }

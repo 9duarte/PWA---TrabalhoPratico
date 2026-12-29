@@ -4,6 +4,7 @@ import { formatPrice } from '../../api/products';
 import { DataTable, type Column, type Filter } from '../../components/DataTable';
 import { OrderDetails } from '../../components/OrderDetails';
 import { useList } from '../../hooks/useList';
+import { useToastRefresh } from '../../hooks/useToastRefresh';
 
 const filters: Filter[] = [
   { name: 'status', label: 'Estado', empty: 'Todos os estados', options: orderStatusNames },
@@ -13,6 +14,7 @@ const filters: Filter[] = [
 
 export default function OrdersPage() {
   const list = useList<Order>('/orders', 'createdAt', 'desc');
+  useToastRefresh('/admin/encomendas', list.reload);
   const [open, setOpen] = useState<Order | null>(null);
 
   const columns: Column<Order>[] = [

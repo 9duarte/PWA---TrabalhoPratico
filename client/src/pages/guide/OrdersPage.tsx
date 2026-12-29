@@ -4,6 +4,7 @@ import { Alert } from '../../components/Alert';
 import { Loading } from '../../components/Loading';
 import { OrderItems } from '../../components/OrderItems';
 import { useApi } from '../../hooks/useApi';
+import { useToastRefresh } from '../../hooks/useToastRefresh';
 
 /** O estado, explicado a quem comprou. */
 const statusTexts: Record<OrderStatus, string> = {
@@ -13,7 +14,8 @@ const statusTexts: Record<OrderStatus, string> = {
 };
 
 export default function OrdersPage() {
-  const { data, error } = useApi<{ orders: Order[] }>('/visit/orders');
+  const { data, error, reload } = useApi<{ orders: Order[] }>('/visit/orders');
+  useToastRefresh('/encomendas', reload);
 
   return (
     <main className="mx-auto max-w-3xl space-y-4 p-4">

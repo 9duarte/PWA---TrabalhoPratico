@@ -97,7 +97,7 @@ Cada um faz o backend, o frontend, os testes e o Swagger das suas áreas. Marcar
 - [x] Preço e stock validados na API, numa transação
 - [x] Backoffice: filtros por data e estado; confirmada → pronta → entregue
 - [x] As minhas encomendas
-- [ ] Notificações: encomenda nova e encomenda pronta (usa o tempo real do Duarte)
+- [x] Notificações: encomenda nova e encomenda pronta (usa o tempo real do Duarte)
 
 ### Dia 10
 

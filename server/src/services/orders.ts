@@ -1,6 +1,7 @@
 /** Regras das encomendas (docs/regras-negocio.md). O preço e o stock decidem-se sempre aqui. */
 import { Prisma, type OrderStatus } from '../generated/prisma/client.js';
 import { prisma } from '../models/prisma.js';
+import { notifyManagers, notifyVisitor } from '../sockets/index.js';
 import { HttpError } from './errors.js';
 
 export interface OrderData {
@@ -37,11 +38,11 @@ const euros = new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR
  * próprio UPDATE: se duas pessoas comprarem a última unidade ao mesmo tempo, a base de dados
  * bloqueia a linha, a segunda espera e já não encontra stock.
  */
-export function createOrder(sessionId: string, { items, total, ...customer }: OrderData) {
+export async function createOrder(sessionId: string, { items, total, ...customer }: OrderData) {
   // Sempre pela mesma ordem: duas compras com os mesmos produtos não ficam à espera uma da outra
   const sorted = [...items].sort((a, b) => a.id - b.id);
 
-  return prisma.$transaction(async (tx) => {
+  const order = await prisma.$transaction(async (tx) => {
     for (const { id, quantity } of sorted) {
       const { count } = await tx.product.updateMany({
         where: { id, status: 'PUBLISHED', stock: { gte: quantity } },
@@ -80,6 +81,13 @@ export function createOrder(sessionId: string, { items, total, ...customer }: Or
       select: orderFields,
     });
   });
+
+  // Só depois de a transação terminar: uma compra desfeita não pode avisar ninguém
+  notifyManagers('toast', {
+    text: `Nova encomenda #${order.id} (${euros.format(Number(order.total))})`,
+    to: '/admin/encomendas',
+  });
+  return order;
 }
 
 /** Cada estado só vem do anterior: confirmada → pronta → entregue. */
@@ -96,13 +104,23 @@ export async function advanceOrder(id: number, status: keyof typeof previousStat
     where: { id, status: previousStatus[status] },
     data: { status },
   });
-  const order = await prisma.order.findUnique({ where: { id }, select: orderFields });
-  if (!order) throw new HttpError(404, 'Encomenda não encontrada');
+  const found = await prisma.order.findUnique({
+    where: { id },
+    select: { ...orderFields, sessionId: true },
+  });
+  if (!found) throw new HttpError(404, 'Encomenda não encontrada');
+  const { sessionId, ...order } = found;
   if (!count) {
     throw new HttpError(
       409,
       `A encomenda está ${statusNames[order.status]}: não pode passar a ${statusNames[status]}`,
     );
+  }
+  if (status === 'READY') {
+    notifyVisitor(sessionId, 'toast', {
+      text: `A sua encomenda #${id} está pronta a levantar`,
+      to: '/encomendas',
+    });
   }
   return presentOrder(order);
 }

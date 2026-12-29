@@ -27,7 +27,10 @@ async function roomsFor(socket: Socket): Promise<string[] | null> {
     const session = readSession({ cookies } as never);
     const user = session && (await prisma.user.findUnique({ where: { id: session.userId } }));
     const valid = user?.status === 'ACTIVE' && user.tokenVersion === session!.version;
-    return valid ? ['staff', `user:${user.id}`] : null;
+    if (!valid) return null;
+    const rooms = ['staff', `user:${user.id}`];
+    // As encomendas são só para quem as pode consultar
+    return user.role === 'STAFF' ? rooms : [...rooms, 'managers'];
   }
 
   const id = readVisitorId(cookies);
@@ -56,6 +59,11 @@ export function initSockets(server: HttpServer) {
 // Sem servidor de sockets (testes), os avisos são ignorados
 export const notifyStaff = (event: string, payload: unknown) => {
   io?.to('staff').emit(event, payload);
+};
+
+/** Só Administradores e Gestores. */
+export const notifyManagers = (event: string, payload: unknown) => {
+  io?.to('managers').emit(event, payload);
 };
 
 export const notifyVisitor = (sessionId: string, event: string, payload: unknown) => {
