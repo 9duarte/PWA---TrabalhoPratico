@@ -1,29 +1,14 @@
 import { Link } from 'react-router';
-import { formatPrice, type ShopProduct } from '../../api/products';
+import { formatPrice } from '../../api/products';
 import { Alert } from '../../components/Alert';
 import { CartLine } from '../../components/CartLine';
 import { Loading } from '../../components/Loading';
-import { useApi } from '../../hooks/useApi';
 import { useCart } from '../../hooks/useCart';
+import { useCartLines } from '../../hooks/useCartLines';
 
-/** Só se mostra com produtos no carrinho, para não pedir uma lista vazia à API. */
 function CartContents() {
-  const { items } = useCart();
-  // Preço e stock atuais, e não os de quando o produto foi adicionado
-  const { data, error } = useApi<{ products: ShopProduct[] }>(
-    `/guide/products?ids=${items.map((item) => item.id).join(',')}`,
-  );
-  if (!data) return error ? <Alert text={error} /> : <Loading />;
-
-  const lines = items.map((item) => ({
-    item,
-    product: data.products.find((product) => product.id === item.id),
-  }));
-  const total = lines.reduce(
-    (sum, { item, product }) => sum + (product?.price ?? 0) * item.quantity,
-    0,
-  );
-  const available = lines.every(({ item, product }) => product && item.quantity <= product.stock);
+  const { lines, loaded, error, total, available } = useCartLines();
+  if (!loaded) return error ? <Alert text={error} /> : <Loading />;
 
   return (
     <>

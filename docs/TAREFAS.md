@@ -93,8 +93,8 @@ Cada um faz o backend, o frontend, os testes e o Swagger das suas áreas. Marcar
 
 ### Dias 8-9: encomendas
 
-- [ ] Finalizar com nome e email; pagamento simulado
-- [ ] Preço e stock validados na API, numa transação
+- [x] Finalizar com nome e email; pagamento simulado
+- [x] Preço e stock validados na API, numa transação
 - [ ] Backoffice: filtros por data e estado; confirmada → pronta → entregue
 - [ ] As minhas encomendas
 - [ ] Notificações: encomenda nova e encomenda pronta (usa o tempo real do Duarte)
@@ -108,7 +108,7 @@ Cada um faz o backend, o frontend, os testes e o Swagger das suas áreas. Marcar
 
 ### Testes obrigatórios
 
-- [ ] Encomendas e stock, incluindo duas compras em simultâneo
+- [x] Encomendas e stock, incluindo duas compras em simultâneo
 
 ## Juntos (dia 11)
 

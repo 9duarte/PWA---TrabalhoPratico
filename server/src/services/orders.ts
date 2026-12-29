@@ -1,0 +1,83 @@
+/** Regras das encomendas (docs/regras-negocio.md). O preço e o stock decidem-se sempre aqui. */
+import { Prisma } from '../generated/prisma/client.js';
+import { prisma } from '../models/prisma.js';
+import { HttpError } from './errors.js';
+
+export interface OrderData {
+  customerName: string;
+  email: string;
+  items: { id: number; quantity: number }[];
+  /** Total que o visitante viu, em euros. */
+  total: number;
+}
+
+export const orderFields = {
+  id: true,
+  customerName: true,
+  email: true,
+  total: true,
+  status: true,
+  createdAt: true,
+  items: { select: { id: true, name: true, unitPrice: true, quantity: true } },
+} satisfies Prisma.OrderSelect;
+
+type OrderRow = Prisma.OrderGetPayload<{ select: typeof orderFields }>;
+
+/** Os Decimal da base de dados iriam como texto no JSON. */
+export const presentOrder = (order: OrderRow) => ({
+  ...order,
+  total: Number(order.total),
+  items: order.items.map((item) => ({ ...item, unitPrice: Number(item.unitPrice) })),
+});
+
+const euros = new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' });
+
+/**
+ * Desconta o stock e cria a encomenda, tudo ou nada. O "stock >= quantidade" vai na condição do
+ * próprio UPDATE: se duas pessoas comprarem a última unidade ao mesmo tempo, a base de dados
+ * bloqueia a linha, a segunda espera e já não encontra stock.
+ */
+export function createOrder(sessionId: string, { items, total, ...customer }: OrderData) {
+  // Sempre pela mesma ordem: duas compras com os mesmos produtos não ficam à espera uma da outra
+  const sorted = [...items].sort((a, b) => a.id - b.id);
+
+  return prisma.$transaction(async (tx) => {
+    for (const { id, quantity } of sorted) {
+      const { count } = await tx.product.updateMany({
+        where: { id, status: 'PUBLISHED', stock: { gte: quantity } },
+        data: { stock: { decrement: quantity } },
+      });
+      if (!count) {
+        const product = await tx.product.findUnique({ where: { id } });
+        if (product?.status !== 'PUBLISHED') {
+          throw new HttpError(409, 'Um dos produtos já não está à venda. Reveja o carrinho');
+        }
+        const left = product.stock ? `só há ${product.stock} em stock` : 'esgotou';
+        throw new HttpError(409, `"${product.name}": ${left}. Reveja o carrinho`);
+      }
+    }
+
+    // As linhas já estão bloqueadas: os preços não mudam até ao fim da transação
+    const products = await tx.product.findMany({
+      where: { id: { in: sorted.map((item) => item.id) } },
+      select: { id: true, name: true, price: true },
+    });
+    const lines = sorted.map(({ id, quantity }) => {
+      const { name, price } = products.find((product) => product.id === id)!;
+      return { productId: id, name, unitPrice: price, quantity };
+    });
+    const realTotal = lines.reduce(
+      (sum, line) => sum.plus(new Prisma.Decimal(line.unitPrice).times(line.quantity)),
+      new Prisma.Decimal(0),
+    );
+    if (!realTotal.equals(total.toFixed(2))) {
+      const now = euros.format(realTotal.toNumber());
+      throw new HttpError(409, `Os preços mudaram: o total é agora ${now}. Confirme de novo`);
+    }
+
+    return tx.order.create({
+      data: { ...customer, sessionId, total: realTotal, items: { create: lines } },
+      select: orderFields,
+    });
+  });
+}
