@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useParams } from 'react-router';
 import type { GuidePoint } from '../../api/guide';
 import { api } from '../../api/http';
-import { categoryNames } from '../../api/points';
 import { Alert } from '../../components/Alert';
 import { Loading } from '../../components/Loading';
 import { PointContent } from '../../components/PointContent';
@@ -43,12 +42,6 @@ function Point({ code }: { code: string }) {
       {!data && !error && <Loading />}
       {data && (
         <>
-          <header>
-            <h1>{data.point.title}</h1>
-            <p className="text-sm">
-              {categoryNames[data.point.category]} · {data.point.room.name}
-            </p>
-          </header>
           <PointContent point={data.point} />
           {data.visited ? (
             <p className="font-medium">✓ Visitado</p>
