@@ -9,15 +9,14 @@ const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const generateCode = () =>
   Array.from({ length: 6 }, () => ALPHABET[randomInt(ALPHABET.length)]).join('');
 
+/** Secções da página de um ponto. A imagem principal não entra: o lugar dela é do modelo. */
+export const sectionKeys = ['description', 'gallery', 'video', 'documents', 'challenges'] as const;
+
+/** As que se podem ocultar. Sem os desafios à vista, não se conseguia concluir um percurso. */
+export const optionalSections: readonly string[] = ['gallery', 'video', 'documents'];
+
 /** Ordem e visibilidade das secções de um ponto novo (depois editadas nos layouts). */
-export const defaultSections = [
-  'image',
-  'description',
-  'gallery',
-  'video',
-  'documents',
-  'challenges',
-].map((key) => ({ key, visible: true }));
+export const defaultSections = sectionKeys.map((key) => ({ key, visible: true }));
 
 /** O Utilizador só mexe em rascunhos; um ponto arquivado tem de ser recuperado antes. */
 export function assertEditable(role: Role, status: string) {

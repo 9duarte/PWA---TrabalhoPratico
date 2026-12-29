@@ -90,28 +90,31 @@ export async function listGuideTrails(_req: Request, res: Response) {
   res.json({ trails });
 }
 
+/** Tudo o que a página de um ponto mostra. Também serve a pré-visualização do backoffice. */
+export const guidePointSelect = {
+  id: true,
+  code: true,
+  title: true,
+  description: true,
+  category: true,
+  status: true,
+  layout: true,
+  sections: true,
+  room: { select: { id: true, name: true, status: true } },
+  challenges: {
+    where: { status: 'PUBLISHED' },
+    orderBy: { id: 'asc' },
+    select: { id: true, title: true },
+  },
+  ...pointMedia,
+} satisfies Prisma.PointSelect;
+
 export async function getGuidePoint(req: Request, res: Response) {
   // Aceita o código escrito à mão em minúsculas
   const code = z.string().trim().toUpperCase().max(20).parse(req.params.code);
   const point = await prisma.point.findUnique({
     where: { code },
-    select: {
-      id: true,
-      code: true,
-      title: true,
-      description: true,
-      category: true,
-      status: true,
-      layout: true,
-      sections: true,
-      room: { select: { id: true, name: true, status: true } },
-      challenges: {
-        where: { status: 'PUBLISHED' },
-        orderBy: { id: 'asc' },
-        select: { id: true, title: true },
-      },
-      ...pointMedia,
-    },
+    select: guidePointSelect,
   });
   // Um QR impresso continua a existir depois de o ponto ser arquivado
   if (point?.status === 'ARCHIVED') throw new HttpError(410, 'Peça indisponível');
