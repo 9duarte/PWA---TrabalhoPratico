@@ -15,6 +15,15 @@ const point = {
   imageId: 5,
   room: { name: 'Sala da Pintura' },
 };
+const product = {
+  id: 1,
+  name: 'Caderno do museu',
+  description: 'Caderno de capa dura, com 120 páginas.',
+  category: 'STATIONERY',
+  price: 9.9,
+  stock: 25,
+  image: { id: 12, credit: 'Foto: Ana Silva, CC BY 4.0' },
+};
 const tags = ['Guia'];
 const ok = (example: object) => ({ description: 'Sucesso', ...jsonExample(example) });
 const search = queryParam('search', 'Texto no nome ou na descrição');
@@ -60,6 +69,33 @@ export const guideSpacePaths = {
           progress: { done: 1, total: 2 },
         }),
         '404': errorResponse('Não existe ou não está publicado', 'Percurso não encontrado'),
+      },
+    },
+  },
+  '/guide/products': {
+    get: {
+      summary: 'Produtos publicados da loja (público)',
+      description: 'Com stock 0, o produto aparece como esgotado.',
+      tags,
+      parameters: [
+        search,
+        queryParam('category', 'Categoria', ['BOOKS', 'STATIONERY', 'DECORATION', 'OTHER']),
+        queryParam('ids', 'Só estes produtos, separados por vírgulas (usado pelo carrinho)'),
+      ],
+      responses: {
+        '200': ok({ products: [product] }),
+        '400': errorResponse('Parâmetros inválidos', 'Dados inválidos'),
+      },
+    },
+  },
+  '/guide/products/{id}': {
+    get: {
+      summary: 'Produto publicado (público)',
+      tags,
+      parameters: [pathId],
+      responses: {
+        '200': ok({ product }),
+        '404': errorResponse('Não existe ou não está publicado', 'Produto não encontrado'),
       },
     },
   },

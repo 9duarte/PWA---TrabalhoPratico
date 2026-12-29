@@ -1,6 +1,7 @@
 import { Outlet, useRoutes } from 'react-router';
 import { backofficeRoutes } from './backofficeRoutes';
 import { AuthProvider } from './contexts/AuthContext';
+import { CartProvider } from './contexts/CartContext';
 import { ToastHost } from './components/ToastHost';
 import { GuideLayout } from './components/GuideLayout';
 import { ThemeProvider } from './contexts/ThemeContext';
@@ -17,7 +18,14 @@ const backoffice = {
   children: backofficeRoutes,
 };
 
-const guide = { element: <GuideLayout />, children: guideRoutes };
+const guide = {
+  element: (
+    <CartProvider>
+      <GuideLayout />
+    </CartProvider>
+  ),
+  children: guideRoutes,
+};
 
 export default function App() {
   const page = useRoutes([guide, backoffice, { path: '*', element: <NotFoundPage /> }]);

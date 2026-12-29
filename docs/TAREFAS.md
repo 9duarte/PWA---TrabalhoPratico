@@ -89,7 +89,7 @@ Cada um faz o backend, o frontend, os testes e o Swagger das suas áreas. Marcar
 ### Dia 7: loja
 
 - [x] CRUD de produtos com stock e estado
-- [ ] Guia: lista, pesquisa, detalhe e carrinho (contexto + localStorage)
+- [x] Guia: lista, pesquisa, detalhe e carrinho (contexto + localStorage)
 
 ### Dias 8-9: encomendas
 

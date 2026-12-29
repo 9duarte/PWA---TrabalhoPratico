@@ -1,4 +1,5 @@
 import { Link, NavLink, Outlet } from 'react-router';
+import { useCart } from '../hooks/useCart';
 import { Realtime } from './Realtime';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -12,12 +13,18 @@ const tabs = [
 
 /** Cabeçalho e barra inferior do guia, pensados para usar com o polegar. */
 export function GuideLayout() {
+  const { count } = useCart();
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="flex items-center justify-between border-b border-stone-200 bg-white px-4 py-2 dark:border-stone-800 dark:bg-stone-900">
-        <Link to="/" className="font-semibold">
+      <header className="flex items-center gap-4 border-b border-stone-200 bg-white px-4 py-2 dark:border-stone-800 dark:bg-stone-900">
+        <Link to="/" className="mr-auto font-semibold">
           Guia do Museu
         </Link>
+        {count > 0 && (
+          <Link to="/carrinho" className="link text-sm font-medium">
+            Carrinho ({count})
+          </Link>
+        )}
         <ThemeToggle />
       </header>
       <Realtime as="visitor" />

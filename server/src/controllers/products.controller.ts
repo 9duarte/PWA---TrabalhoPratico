@@ -42,7 +42,7 @@ const withImage = {
 } satisfies Prisma.ProductInclude;
 
 /** O Decimal da base de dados iria como texto no JSON. */
-const present = <T extends { price: Prisma.Decimal }>(product: T) => ({
+export const presentProduct = <T extends { price: Prisma.Decimal }>(product: T) => ({
   ...product,
   price: Number(product.price),
 });
@@ -53,7 +53,7 @@ async function findProduct(productId: number) {
     include: withImage,
   });
   if (!product) throw new HttpError(404, 'Produto não encontrado');
-  return present(product);
+  return presentProduct(product);
 }
 
 export async function listProducts(req: Request, res: Response) {
@@ -77,7 +77,7 @@ export async function listProducts(req: Request, res: Response) {
     }),
     prisma.product.count({ where }),
   ]);
-  res.json({ items: products.map(present), total, page, pageSize });
+  res.json({ items: products.map(presentProduct), total, page, pageSize });
 }
 
 export async function getProduct(req: Request, res: Response) {
@@ -89,7 +89,7 @@ export async function createProduct(req: Request, res: Response) {
     data: productSchema.parse(req.body),
     include: withImage,
   });
-  res.status(201).json({ product: present(product) });
+  res.status(201).json({ product: presentProduct(product) });
 }
 
 export async function updateProduct(req: Request, res: Response) {
