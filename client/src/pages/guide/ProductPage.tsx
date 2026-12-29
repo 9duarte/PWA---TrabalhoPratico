@@ -4,6 +4,7 @@ import { formatPrice, productCategoryNames, type ShopProduct } from '../../api/p
 import { Alert } from '../../components/Alert';
 import { Loading } from '../../components/Loading';
 import { useApi } from '../../hooks/useApi';
+import { usePageMeta } from '../../hooks/usePageMeta';
 import { useCart } from '../../hooks/useCart';
 
 export default function ProductPage() {
@@ -13,6 +14,7 @@ export default function ProductPage() {
   );
   const cart = useCart();
   const product = data?.product;
+  usePageMeta(product?.name, product?.description);
   const inCart = cart.items.find((item) => item.id === product?.id)?.quantity ?? 0;
 
   return (

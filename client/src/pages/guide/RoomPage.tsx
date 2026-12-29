@@ -4,6 +4,7 @@ import { Alert } from '../../components/Alert';
 import { Loading } from '../../components/Loading';
 import { PointCard } from '../../components/PointCard';
 import { useApi } from '../../hooks/useApi';
+import { usePageMeta } from '../../hooks/usePageMeta';
 
 interface Room {
   name: string;
@@ -15,6 +16,7 @@ export default function RoomPage() {
   const { id } = useParams();
   const { data, error } = useApi<{ room: Room }>(`/guide/rooms/${encodeURIComponent(id!)}`);
   const room = data?.room;
+  usePageMeta(room?.name, room?.description);
 
   return (
     <main className="mx-auto max-w-3xl space-y-4 p-4">

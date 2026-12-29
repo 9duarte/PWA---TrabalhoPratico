@@ -5,6 +5,7 @@ import { CartProvider } from './contexts/CartContext';
 import { ToastHost } from './components/ToastHost';
 import { GuideLayout } from './components/GuideLayout';
 import { ThemeProvider } from './contexts/ThemeContext';
+import { useRouteMeta } from './hooks/usePageMeta';
 import { guideRoutes } from './guideRoutes';
 import NotFoundPage from './pages/NotFoundPage';
 
@@ -28,6 +29,7 @@ const guide = {
 };
 
 export default function App() {
+  useRouteMeta();
   const page = useRoutes([guide, backoffice, { path: '*', element: <NotFoundPage /> }]);
   return (
     <ThemeProvider>

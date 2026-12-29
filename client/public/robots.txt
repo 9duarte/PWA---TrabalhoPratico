@@ -1,3 +1,9 @@
 User-agent: *
 Disallow: /admin
 Disallow: /login
+Disallow: /registo
+Disallow: /visita
+Disallow: /carrinho
+Disallow: /finalizar
+Disallow: /encomendas
+Disallow: /chat

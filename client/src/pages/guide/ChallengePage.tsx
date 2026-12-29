@@ -4,6 +4,7 @@ import { api } from '../../api/http';
 import { Alert } from '../../components/Alert';
 import { Loading } from '../../components/Loading';
 import { useApi } from '../../hooks/useApi';
+import { usePageMeta } from '../../hooks/usePageMeta';
 import { useSubmit } from '../../hooks/useSubmit';
 
 interface Data {
@@ -30,6 +31,7 @@ export default function ChallengePage() {
 
 function Challenge({ id }: { id: string }) {
   const { data, error, reload } = useApi<Data>(`/guide/challenges/${encodeURIComponent(id)}`);
+  usePageMeta(data?.challenge.title);
   const [completed, setCompleted] = useState('');
   const send = useSubmit(async (values) => {
     if (!values.option) throw new Error('Escolha uma opção');

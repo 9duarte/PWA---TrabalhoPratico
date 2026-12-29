@@ -6,6 +6,7 @@ import { Alert } from '../../components/Alert';
 import { Loading } from '../../components/Loading';
 import { PointCard } from '../../components/PointCard';
 import { useApi } from '../../hooks/useApi';
+import { usePageMeta } from '../../hooks/usePageMeta';
 
 interface TrailDetails {
   trail: {
@@ -24,6 +25,7 @@ interface TrailDetails {
 export default function TrailPage() {
   const { id } = useParams();
   const { data, error, reload } = useApi<TrailDetails>(`/guide/trails/${encodeURIComponent(id!)}`);
+  usePageMeta(data?.trail.name, data?.trail.description);
   const [completed, setCompleted] = useState('');
   const [actionError, setActionError] = useState('');
 

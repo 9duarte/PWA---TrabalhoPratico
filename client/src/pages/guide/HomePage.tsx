@@ -3,6 +3,7 @@ import { fileUrl, type Museum } from '../../api/museum';
 import { Alert } from '../../components/Alert';
 import { Loading } from '../../components/Loading';
 import { useApi } from '../../hooks/useApi';
+import { usePageMeta } from '../../hooks/usePageMeta';
 
 const links = [
   { to: '/percursos', title: 'Percursos', text: 'Visitas sugeridas, com distinção no fim' },
@@ -14,6 +15,7 @@ const links = [
 export default function HomePage() {
   const { data, error } = useApi<{ museum: Museum | null }>('/museum');
   const museum = data?.museum;
+  usePageMeta(museum?.name, museum?.description);
 
   return (
     <main className="mx-auto max-w-3xl space-y-4 p-4">

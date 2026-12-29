@@ -6,6 +6,7 @@ import { Alert } from '../../components/Alert';
 import { Loading } from '../../components/Loading';
 import { PointContent } from '../../components/PointContent';
 import { useApi } from '../../hooks/useApi';
+import { usePageMeta } from '../../hooks/usePageMeta';
 
 export default function PointPage() {
   const { code } = useParams();
@@ -19,6 +20,7 @@ function Point({ code }: { code: string }) {
   const { data, error, reload } = useApi<{ point: GuidePoint; visited: boolean }>(
     `/guide/points/${encodeURIComponent(code)}`,
   );
+  usePageMeta(data?.point.title, data?.point.description);
 
   async function markVisited() {
     setActionError('');
