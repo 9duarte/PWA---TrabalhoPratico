@@ -1,5 +1,5 @@
 /** Regras das encomendas (docs/regras-negocio.md). O preço e o stock decidem-se sempre aqui. */
-import { Prisma } from '../generated/prisma/client.js';
+import { Prisma, type OrderStatus } from '../generated/prisma/client.js';
 import { prisma } from '../models/prisma.js';
 import { HttpError } from './errors.js';
 
@@ -80,4 +80,29 @@ export function createOrder(sessionId: string, { items, total, ...customer }: Or
       select: orderFields,
     });
   });
+}
+
+/** Cada estado só vem do anterior: confirmada → pronta → entregue. */
+const previousStatus = { READY: 'CONFIRMED', DELIVERED: 'READY' } as const;
+const statusNames: Record<OrderStatus, string> = {
+  CONFIRMED: 'confirmada',
+  READY: 'pronta',
+  DELIVERED: 'entregue',
+};
+
+export async function advanceOrder(id: number, status: keyof typeof previousStatus) {
+  // O estado na condição impede saltar passos ou avançar duas vezes, mesmo com dois funcionários
+  const { count } = await prisma.order.updateMany({
+    where: { id, status: previousStatus[status] },
+    data: { status },
+  });
+  const order = await prisma.order.findUnique({ where: { id }, select: orderFields });
+  if (!order) throw new HttpError(404, 'Encomenda não encontrada');
+  if (!count) {
+    throw new HttpError(
+      409,
+      `A encomenda está ${statusNames[order.status]}: não pode passar a ${statusNames[status]}`,
+    );
+  }
+  return presentOrder(order);
 }

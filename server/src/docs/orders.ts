@@ -1,4 +1,4 @@
-import { errorResponse, jsonExample } from './helpers.js';
+import { errorResponse, jsonExample, pathId, queryParam, staffErrors } from './helpers.js';
 
 const customer = { customerName: 'Ana Silva', email: 'ana@example.com' };
 const order = {
@@ -28,6 +28,50 @@ export const orderPaths = {
           'Falta stock, produto retirado da loja ou preço alterado',
           '"Caderno do museu": só há 1 em stock. Reveja o carrinho',
         ),
+      },
+    },
+  },
+  '/orders': {
+    get: {
+      summary: 'Listar encomendas, com pesquisa e filtros (Admin e Gestor)',
+      tags: ['Encomendas'],
+      security: [{ session: [] }],
+      parameters: [
+        queryParam('search', 'Número, nome ou email'),
+        queryParam('status', 'Estado', ['CONFIRMED', 'READY', 'DELIVERED']),
+        queryParam('from', 'Desde este dia (AAAA-MM-DD)'),
+        queryParam('to', 'Até este dia, inclusive (AAAA-MM-DD)'),
+        queryParam('sort', 'Campo de ordenação', ['createdAt', 'customerName', 'total', 'status']),
+        queryParam('order', 'Sentido', ['asc', 'desc']),
+        queryParam('page', 'Página, a começar em 1'),
+        queryParam('pageSize', 'Encomendas por página (máx. 100)'),
+      ],
+      responses: {
+        '200': {
+          description: 'Sucesso',
+          ...jsonExample({ items: [order], total: 1, page: 1, pageSize: 10 }),
+        },
+        '400': errorResponse('Parâmetros inválidos', 'Dados inválidos'),
+        ...staffErrors,
+      },
+    },
+  },
+  '/orders/{id}/status': {
+    patch: {
+      summary: 'Avançar o estado: confirmada → pronta → entregue (Admin e Gestor)',
+      tags: ['Encomendas'],
+      security: [{ session: [] }],
+      parameters: [pathId],
+      requestBody: { required: true, ...jsonExample({ status: 'READY' }) },
+      responses: {
+        '200': { description: 'Sucesso', ...jsonExample({ order: { ...order, status: 'READY' } }) },
+        '400': errorResponse('Estado inválido', 'Dados inválidos'),
+        '404': errorResponse('Não existe', 'Encomenda não encontrada'),
+        '409': errorResponse(
+          'Não é o passo seguinte',
+          'A encomenda está confirmada: não pode passar a entregue',
+        ),
+        ...staffErrors,
       },
     },
   },
