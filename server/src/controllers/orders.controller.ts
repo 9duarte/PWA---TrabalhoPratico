@@ -4,6 +4,7 @@ import type { Prisma } from '../generated/prisma/client.js';
 import { prisma } from '../models/prisma.js';
 import { advanceOrder, createOrder, orderFields, presentOrder } from '../services/orders.js';
 import { inPeriod, periodFields } from '../services/period.js';
+import { findVisitor } from '../services/visitor.js';
 import { currentOrNew } from './visit.controller.js';
 
 const positive = z.number().int().positive();
@@ -74,4 +75,17 @@ export async function changeOrderStatus(req: Request, res: Response) {
   const id = z.coerce.number().int().positive().parse(req.params.id);
   const { status } = z.object({ status: z.enum(['READY', 'DELIVERED']) }).parse(req.body);
   res.json({ order: await advanceOrder(id, status) });
+}
+
+/** As encomendas da visita em curso. */
+export async function listVisitOrders(req: Request, res: Response) {
+  const session = await findVisitor(req);
+  const orders = session
+    ? await prisma.order.findMany({
+        where: { sessionId: session.id },
+        select: orderFields,
+        orderBy: { id: 'desc' },
+      })
+    : [];
+  res.json({ orders: orders.map(presentOrder) });
 }

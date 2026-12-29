@@ -12,6 +12,12 @@ const order = {
 
 export const orderPaths = {
   '/visit/orders': {
+    get: {
+      summary: 'Encomendas da visita em curso (público)',
+      description: 'Lista vazia se não houver visita.',
+      tags: ['Encomendas'],
+      responses: { '200': { description: 'Sucesso', ...jsonExample({ orders: [order] }) } },
+    },
     post: {
       summary: 'Finalizar uma encomenda, com pagamento simulado (público)',
       description:
