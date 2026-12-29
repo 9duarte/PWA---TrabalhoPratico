@@ -17,6 +17,16 @@ const listSchema = z.object({
   pageSize: z.coerce.number().int().min(1).max(50).default(12),
 });
 
+/** O que as listas do guia mostram de cada ponto. */
+export const guidePointSummary = {
+  id: true,
+  code: true,
+  title: true,
+  category: true,
+  imageId: true,
+  room: { select: { name: true } },
+} satisfies Prisma.PointSelect;
+
 export async function listGuidePoints(req: Request, res: Response) {
   const { search, category, page, pageSize } = listSchema.parse(req.query);
   const where: Prisma.PointWhereInput = {
@@ -27,14 +37,7 @@ export async function listGuidePoints(req: Request, res: Response) {
   const [items, total] = await Promise.all([
     prisma.point.findMany({
       where,
-      select: {
-        id: true,
-        code: true,
-        title: true,
-        category: true,
-        imageId: true,
-        room: { select: { name: true } },
-      },
+      select: guidePointSummary,
       orderBy: [{ title: 'asc' }, { id: 'asc' }],
       skip: (page - 1) * pageSize,
       take: pageSize,
@@ -78,16 +81,6 @@ export async function getGuideChallenge(req: Request, res: Response) {
       explanation,
     },
   });
-}
-
-/** Percursos que se podem escolher. */
-export async function listGuideTrails(_req: Request, res: Response) {
-  const trails = await prisma.trail.findMany({
-    where: { status: 'PUBLISHED' },
-    select: { id: true, name: true, durationMinutes: true },
-    orderBy: { name: 'asc' },
-  });
-  res.json({ trails });
 }
 
 /** Tudo o que a página de um ponto mostra. Também serve a pré-visualização do backoffice. */

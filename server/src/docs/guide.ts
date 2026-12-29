@@ -20,7 +20,6 @@ export const guidePaths = {
   '/visit/challenges/{id}': {
     post: visitorOperation('Responder (só a primeira resposta conta)', {}, '201'),
   },
-  '/guide/trails': { get: visitorOperation('Percursos publicados') },
   '/visit/points/{code}': {
     post: visitorOperation('Marcar um ponto como visitado (sem repetir)', {
       parameters: [codeParam],

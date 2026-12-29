@@ -5,6 +5,7 @@ import { guidePaths } from './guide.js';
 import { pointPaths } from './points.js';
 import { profilePaths } from './profile.js';
 import { userPaths } from './users.js';
+import { guideSpacePaths } from './guideSpaces.js';
 import { layoutPaths } from './layouts.js';
 import { museumPaths } from './museum.js';
 import { roomPaths } from './rooms.js';
@@ -26,6 +27,7 @@ export const openapi = {
     ...profilePaths,
     ...museumPaths,
     ...layoutPaths,
+    ...guideSpacePaths,
     ...roomPaths,
     ...trailPaths,
     '/auth/login': {

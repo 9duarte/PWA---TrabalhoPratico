@@ -1,5 +1,5 @@
-import { Placeholder } from '../../components/Placeholder';
+import { GuideList } from '../../components/GuideList';
 
 export default function TrailsPage() {
-  return <Placeholder title="Percursos" owner="Diogo" />;
+  return <GuideList title="Percursos" resource="trails" to="/percursos" />;
 }

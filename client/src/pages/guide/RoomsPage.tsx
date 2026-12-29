@@ -1,5 +1,5 @@
-import { Placeholder } from '../../components/Placeholder';
+import { GuideList } from '../../components/GuideList';
 
 export default function RoomsPage() {
-  return <Placeholder title="Salas" owner="Diogo" />;
+  return <GuideList title="Salas" resource="rooms" to="/salas" />;
 }
