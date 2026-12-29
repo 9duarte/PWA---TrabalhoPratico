@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { getVisitSurvey, submitSurvey } from '../controllers/surveys.controller.js';
 import {
   answer,
   chooseTrail,
@@ -14,3 +15,5 @@ visitRouter.post('/', startVisit);
 visitRouter.post('/points/:code', markVisited);
 visitRouter.put('/trail', chooseTrail);
 visitRouter.post('/challenges/:id', answer);
+visitRouter.get('/survey', getVisitSurvey);
+visitRouter.post('/survey', submitSurvey);

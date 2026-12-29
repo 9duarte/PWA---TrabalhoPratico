@@ -67,24 +67,24 @@ Cada um faz o backend, o frontend, os testes e o Swagger das suas áreas. Marcar
 
 ### Dia 2: base visual
 
-- [ ] Layout do backoffice (menu por perfil) e do guia (barra inferior)
-- [ ] Tema claro/escuro com `useContext`, preferência guardada
-- [ ] Componente de tabela: paginação, pesquisa, filtros, ordenação
-- [ ] Confirmação de eliminação, carregamento e erros
+- [x] Layout do backoffice (menu por perfil) e do guia (barra inferior)
+- [x] Tema claro/escuro com `useContext`, preferência guardada
+- [x] Componente de tabela: paginação, pesquisa, filtros, ordenação
+- [x] Confirmação de eliminação, carregamento e erros
 
 ### Dias 3-4: museu, salas, percursos
 
-- [ ] Dados do museu e imagem de apresentação
-- [ ] CRUD de salas e regras de eliminação/despublicação
-- [ ] CRUD de percursos com ordenação dos pontos, duração e estado
-- [ ] Regras de percursos (arquivar, conclusões mantidas)
+- [x] Dados do museu e imagem de apresentação
+- [x] CRUD de salas e regras de eliminação/despublicação
+- [x] CRUD de percursos com ordenação dos pontos, duração e estado
+- [x] Regras de percursos (arquivar, conclusões mantidas)
 
 ### Dias 5-6: modelos e guia
 
-- [ ] Dois modelos de apresentação (destaque; lado a lado)
-- [ ] Ordem e visibilidade das secções, com pré-visualização
-- [ ] Guia: museu, salas, percursos
-- [ ] Formulário de satisfação (uma por sessão) e consulta com filtros
+- [x] Dois modelos de apresentação (destaque; lado a lado)
+- [x] Ordem e visibilidade das secções, com pré-visualização
+- [x] Guia: museu, salas, percursos
+- [x] Formulário de satisfação (uma por sessão) e consulta com filtros
 
 ### Dia 7: loja
 

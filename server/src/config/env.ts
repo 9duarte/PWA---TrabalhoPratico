@@ -1,6 +1,9 @@
 import 'dotenv/config';
 import { z } from 'zod';
 
+// Os dias dos filtros são os do museu, mesmo que o servidor esteja noutro fuso horário
+process.env.TZ ??= 'Europe/Lisbon';
+
 const DEV_SECRET = 'segredo-apenas-para-desenvolvimento';
 
 const schema = z

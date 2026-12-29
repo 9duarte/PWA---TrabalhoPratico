@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { List } from '../hooks/useList';
 import { Alert } from './Alert';
+import { Field } from './Field';
 import { Loading } from './Loading';
 import { Pagination } from './Pagination';
 import { Select } from './Select';
@@ -12,14 +13,24 @@ export interface Column<T> {
   sort?: string;
 }
 
-export interface Filter {
+interface SelectFilter {
   /** Nome do parâmetro na API. */
   name: string;
   label: string;
+  type?: 'select';
   /** Texto da opção que não filtra, por exemplo "Todos os estados". */
   empty: string;
   options: Record<string, string>;
 }
+
+/** Escolha de um dia; a API recebe-o como AAAA-MM-DD. */
+interface DateFilter {
+  name: string;
+  label: string;
+  type: 'date';
+}
+
+export type Filter = SelectFilter | DateFilter;
 
 interface Props<T> {
   /** Resultado de useList(). */
@@ -40,7 +51,7 @@ export function DataTable<T extends { id: number }>({
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid items-end gap-2 sm:grid-cols-2 lg:grid-cols-4">
         <input
           className="field"
           type="search"
@@ -49,16 +60,27 @@ export function DataTable<T extends { id: number }>({
           value={list.filters.search ?? ''}
           onChange={(e) => list.setFilter('search', e.target.value)}
         />
-        {filters.map((filter) => (
-          <Select
-            key={filter.name}
-            aria-label={filter.label}
-            empty={filter.empty}
-            options={filter.options}
-            value={list.filters[filter.name] ?? ''}
-            onChange={(e) => list.setFilter(filter.name, e.target.value)}
-          />
-        ))}
+        {filters.map((filter) => {
+          const value = list.filters[filter.name] ?? '';
+          return filter.type === 'date' ? (
+            <Field
+              key={filter.name}
+              label={filter.label}
+              type="date"
+              value={value}
+              onChange={(e) => list.setFilter(filter.name, e.target.value)}
+            />
+          ) : (
+            <Select
+              key={filter.name}
+              aria-label={filter.label}
+              empty={filter.empty}
+              options={filter.options}
+              value={value}
+              onChange={(e) => list.setFilter(filter.name, e.target.value)}
+            />
+          );
+        })}
       </div>
 
       <Alert text={error} />

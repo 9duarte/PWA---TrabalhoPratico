@@ -40,7 +40,7 @@ async function summary(sessionId: string) {
 }
 
 /** A visita em curso; se não houver, começa uma. */
-const currentOrNew = async (req: Request, res: Response) =>
+export const currentOrNew = async (req: Request, res: Response) =>
   (await findVisitor(req)) ?? (await startVisitor(res));
 
 export async function getVisit(req: Request, res: Response) {
