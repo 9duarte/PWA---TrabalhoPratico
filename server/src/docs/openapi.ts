@@ -9,6 +9,7 @@ import { guideSpacePaths } from './guideSpaces.js';
 import { layoutPaths } from './layouts.js';
 import { museumPaths } from './museum.js';
 import { roomPaths } from './rooms.js';
+import { productPaths } from './products.js';
 import { surveyPaths } from './surveys.js';
 import { trailPaths } from './trails.js';
 
@@ -32,6 +33,7 @@ export const openapi = {
     ...roomPaths,
     ...trailPaths,
     ...surveyPaths,
+    ...productPaths,
     '/auth/login': {
       post: {
         summary: 'Iniciar sessão com nome de utilizador ou email',
