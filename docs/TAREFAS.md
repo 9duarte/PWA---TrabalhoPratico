@@ -104,7 +104,7 @@ Cada um faz o backend, o frontend, os testes e o Swagger das suas áreas. Marcar
 - [x] Dashboard: totais, média de satisfação, gráfico e filtro por datas
 - [x] PWA: manifest, ícones, service worker, página offline
 - [x] SEO: títulos e meta descrições
-- [ ] Dados de demonstração (1 museu, 3 salas, 6 pontos, 2 percursos, 4 desafios, 4 produtos, contas por perfil, histórico), com fontes das imagens
+- [x] Dados de demonstração (1 museu, 3 salas, 6 pontos, 2 percursos, 4 desafios, 4 produtos, contas por perfil, histórico), com fontes das imagens
 
 ### Testes obrigatórios
 

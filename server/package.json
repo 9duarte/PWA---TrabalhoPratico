@@ -13,7 +13,8 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:users": "tsx scripts/create-users.ts",
-    "db:rooms": "tsx scripts/create-rooms.ts"
+    "db:rooms": "tsx scripts/create-rooms.ts",
+    "db:demo": "npm run db:users && tsx scripts/create-demo.ts"
   },
   "dependencies": {
     "@prisma/adapter-mariadb": "^7.10.1",
