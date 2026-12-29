@@ -14,6 +14,7 @@ export default tseslint.config(
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
     },
   },
+  { files: ['client/public/sw.js'], languageOptions: { globals: globals.serviceworker } },
   {
     files: ['client/**/*.{ts,tsx}'],
     languageOptions: { globals: globals.browser },

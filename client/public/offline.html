@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sem ligação | Guia do Museu</title>
+    <!-- Tudo nesta página: sem rede, não se consegue ir buscar mais nada -->
+    <style>
+      :root {
+        color-scheme: light dark;
+      }
+      body {
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        min-height: 100vh;
+        margin: 0;
+        padding: 1.5rem;
+        box-sizing: border-box;
+        background: light-dark(#f5f5f4, #0c0a09);
+        color: light-dark(#1c1917, #f5f5f4);
+        font-family: system-ui, sans-serif;
+        text-align: center;
+      }
+      img {
+        width: 6rem;
+      }
+      button {
+        padding: 0.75rem 1.5rem;
+        border: 0;
+        border-radius: 0.5rem;
+        background: #92400e;
+        color: #fff;
+        font: inherit;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <img src="/icons/icon-192.png" alt="" />
+    <h1>Sem ligação à internet</h1>
+    <p>O guia precisa de rede para mostrar os conteúdos. O carrinho e a visita não se perdem.</p>
+    <button type="button" onclick="location.reload()">Tentar novamente</button>
+    <script>
+      // Quando a rede voltar, abre sozinha a página que se tentou ver
+      window.addEventListener('online', () => location.reload());
+    </script>
+  </body>
+</html>

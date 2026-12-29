@@ -19,6 +19,9 @@ export async function api<T = void>(path: string, method = 'GET', body?: unknown
     method,
     headers: isJson ? { 'Content-Type': 'application/json' } : undefined,
     body: isForm ? body : isJson ? JSON.stringify(body) : undefined,
+  }).catch(() => {
+    // Sem rede, o fetch falha com uma mensagem em inglês
+    throw new ApiError(0, 'Sem ligação. Verifique a internet e tente novamente');
   });
 
   if (res.status === 204) return undefined as T;
